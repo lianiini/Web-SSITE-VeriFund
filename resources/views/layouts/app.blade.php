@@ -47,8 +47,9 @@
 
     <div class="main-wrapper">
         <header class="topbar">
-            <div class="website-title">
-                SSITE VERIFUND
+            <div class="brand-title">
+                <span class="title-ssite">SSITE</span>
+                <span class="title-verifund">VeriFund</span>
             </div>
             <div class="organization-logos">
                 <div>

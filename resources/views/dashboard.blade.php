@@ -5,11 +5,10 @@
 <div class="dashboard">
     <div class="remaining-card">
         <div class="card-title">
-            Remaining Funds
+            Remaining Funds:
         </div>
-        <div class="fund-line"></div>
         <div class="remaining-value">
-            ₱24,580.00
+            ₱ 40,000.00
         </div>
     </div>
     <div class="latest-transactions">
@@ -18,64 +17,67 @@
         </div>
         <div class="latest-list">
             <div class="latest-item">
-                <span></span>
-                <strong>
-                    ₱2,000
-                </strong>
+                <strong>Category 1</strong>
+                <p>category 1</p>
             </div>
             <div class="latest-item">
-                <span></span>
-                <strong>
-                    ₱850
-                </strong>
+                <strong>Category 2</strong>
+                <p>category 2</p>
             </div>
             <div class="latest-item">
-                <span></span>
-                <strong>
-                    ₱1,500
-                </strong>
+                <strong>Category 3</strong>
+                <p>category 3</p>
+            </div>
+            <div class="latest-item">
+                <strong>Category 4</strong>
+                <p>category 4</p>
+            </div>
+            <div class="latest-item">
+                <strong>Category 4</strong>
+                <p>category 4</p>
             </div>
         </div>
     </div>
     <div class="pie-area">
-        <div class="pie-chart">
-            <div class="pie-center">
-                PIE CHART
+        <div class="pie-chart"></div>
+        <div class="pie-labels-format" style="flex-direction: column">
+            <div class="pie-labels-format" style="flex-direction: row">
+                <div class="pie-labels-block" style="background-color: var(--dark-teal-2);"></div>
+                <div class="pie-labels-format" style="flex-direction: column; gap: 3px;">
+                    <span class="pie-labels">Category 1</span>
+                    <small class="text-muted">Amount</small>
+                </div>
+            </div>
+            <div class="pie-labels-format" style="flex-direction: row">
+                <div class="pie-labels-block" style="background-color: #5b9bd5;"></div>
+                <div class="pie-labels-format" style="flex-direction: column; gap: 3px;">
+                    <span class="pie-labels">Category 2</span>
+                    <small class="text-muted">Amount</small>
+                </div>
+            </div>
+            <div class="pie-labels-format" style="flex-direction: row">
+                <div class="pie-labels-block" style="background-color: #1f4e79;"></div>
+                <div class="pie-labels-format" style="flex-direction: column; gap: 3px;">
+                    <span class="pie-labels">Category 3</span>
+                    <small class="text-muted">Amount</small>
+                </div>
+            </div>
+            <div class="pie-labels-format" style="flex-direction: row">
+                <div class="pie-labels-block" style="background-color: #0f385f;"></div>
+                <div class="pie-labels-format" style="flex-direction: column; gap: 3px;">
+                    <span class="pie-labels">Category 4</span>
+                    <small class="text-muted">Amount</small>
+                </div>
             </div>
         </div>
     </div>
-    <div class="transaction-records">
-        <div class="section-title">
-            Transaction Records
-        </div>
-        <div class="records-box">
-            <div class="record-header">
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
-            <div class="record-lines">
-                @for ($i = 0; $i < 6; $i++)
-                    <div class="record-row">
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                        <span></span>
-                    </div>
-                @endfor
-            </div>
-        </div>
-    </div>
+    <div></div>
     <div class="total-funds">
         <div class="card-title">
-            Total Funds
+            Total Funds:
         </div>
-        <div class="fund-line"></div>
         <div class="total-value">
-            ₱35,000.00
+            ₱ 60,000.00
         </div>
     </div>
 </div>
