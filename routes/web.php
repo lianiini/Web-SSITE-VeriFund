@@ -12,12 +12,13 @@ use Illuminate\Support\Facades\Auth;
 
 // Redirect root path directly to the login page
 Route::get('/', function () {
-    return redirect()->route('login');
-});
+    return view('welcome');
+})->name('welcome');
 
 Route::get('/login', function () {
     return view('auth.login');
 })->name('login');
+
 
 Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle'])->name('google.login');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
