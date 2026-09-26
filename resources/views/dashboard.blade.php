@@ -18,23 +18,23 @@
         <div class="latest-list">
             <div class="latest-item">
                 <strong>Category 1</strong>
-                <p>category 1</p>
+                <p>-- amount --</p>
             </div>
             <div class="latest-item">
                 <strong>Category 2</strong>
-                <p>category 2</p>
+                <p>-- amount --</p>
             </div>
             <div class="latest-item">
                 <strong>Category 3</strong>
-                <p>category 3</p>
+                <p>-- amount --</p>
             </div>
             <div class="latest-item">
                 <strong>Category 4</strong>
-                <p>category 4</p>
+                <p>-- amount --</p>
             </div>
             <div class="latest-item">
                 <strong>Category 4</strong>
-                <p>category 4</p>
+                <p>-- amount --</p>
             </div>
         </div>
     </div>

@@ -13,7 +13,7 @@
         <!-- header section with title and logos -->
         <div class="card-header">
             <div class="brand-titles">
-                <span class="title-ssite">SSITE</span>
+                <span class="title-ssite2">SSITE</span>
             </div>
 
             <!-- logos wrapper -->
@@ -24,7 +24,7 @@
             </div>
             
             <div class="brand-titles">
-                <span class="title-verifund">VeriFund</span>
+                <span class="title-verifund2">VeriFund</span>
             </div>
         </div>
 
