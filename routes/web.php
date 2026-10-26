@@ -1,14 +1,23 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\GoogleAuthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+// use App\Http\Controllers\GoogleAuthController; // Commented out for now
+
 /*
 |--------------------------------------------------------------------------
 | Authentication Routes
 |--------------------------------------------------------------------------
 */
+
+Route::get('/dev-login', function (Request $request) {
+    // 1. Manually set a dummy user session without touching the database
+    session(['dev_logged_in' => true, 'user_name' => 'Dev Admin']);
+
+    // 2. Redirect straight to the dashboard
+    return redirect()->route('dashboard');
+})->name('dev.login');
 
 // Redirect root path directly to the login page
 Route::get('/', function () {
@@ -19,9 +28,15 @@ Route::get('/login', function () {
     return view('auth.login');
 })->name('login');
 
+// --- TEMPORARY MICROSOFT PLACEHOLDER ---
+// You can build the actual MicrosoftAuthController later when you're ready
+Route::get('/auth/microsoft', function () {
+    return redirect('/login')->with('error', 'Microsoft login is coming soon!');
+})->name('microsoft.login');
 
-Route::get('/auth/google', [GoogleAuthController::class, 'redirectToGoogle'])->name('google.login');
-Route::get('/auth/google/callback', [GoogleAuthController::class, 'handleGoogleCallback']);
+Route::get('/auth/microsoft/callback', function () {
+    // Handle callback later
+});
 
 
 /*

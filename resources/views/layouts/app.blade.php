@@ -14,6 +14,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- icons -->
+    <link rel='stylesheet' href='https://cdn-uicons.flaticon.com/uicons-solid-rounded/css/uicons-solid-rounded.css'>    
     {{-- Main CSS --}}
     <link rel="stylesheet" href="{{ asset('css/verifund.css') }}">
 </head>
@@ -24,12 +26,12 @@
         <nav class="sidebar-nav">
             <a href="{{ route('dashboard') }}" class="sidebar-icon {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Dashboard">
                 <span class="sidebar-symbol">
-                    ◉
+                    <i class="fi fi-sr-home"></i>
                 </span>
             </a>
             <a href="{{ route('records') }}" class="sidebar-icon {{ request()->routeIs('records') ? 'active' : '' }}" title="Records">
                 <span class="sidebar-symbol">
-                    ▤
+                    <i class="fi fi-sr-receipt"></i>
                 </span>
             </a>
             <a href="{{ route('add-balance') }}" class="sidebar-icon {{ request()->routeIs('add-balance') ? 'active' : '' }}" title="Add Balance">

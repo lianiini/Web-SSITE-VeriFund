@@ -1,13 +1,14 @@
 :root {
-    --background: rgba(245, 238, 221, 1);
-    --dark-teal: rgba(28, 43, 72, 1);
-    --dark-teal-2: rgba(142, 177, 209, 1);
-    --light-blue: rgba(166, 199, 230, 1);
-    --light-blue-2: rgba(196, 216, 230, 1);
+    --beige: rgba(245, 238, 221, 1);
+    --darkblue: rgba(28, 43, 72, 1);
+    --dimblue: rgb(58, 81, 127);
+    --mediumblue: rgba(142, 177, 209, 1);
+    --lightblue: rgba(166, 199, 230, 1);
+    --paleblue: rgba(196, 216, 230, 1);
     --white: #FFFFFF;
     --gray: #70808A;
     --light-gray: #DCE8ED;
-    --sidebar-width: 100px;
+    --sidebar-width: 70px;
 }
 * {
     margin: 0;
@@ -19,10 +20,15 @@ html {
 }
 body {
     min-height: 100vh;
-    background: #F5F5F5;
-    color: var(--dark-teal);
-    font-family: 'Montserrat', sans-serif;
+    background: beige;
+    color: var(--darkblue);
+    font-family: 'Space Mono', sans-serif;
     font-size: 14px;
+}
+/* icons */
+.fi {
+    font-size: 28px;   /* Changes the size of the icon */
+    color: var(--paleblue);    /* Changes the color of the icon */
 }
 button, input, select, textarea {
     font-family: inherit;
@@ -37,7 +43,7 @@ a {
 .website {
     min-height: 100vh;
     display: flex;
-    background: #F5F5F5;
+    background: var(--beige);
 }
 .sidebar {
     width: var(--sidebar-width);
@@ -46,7 +52,7 @@ a {
     top: 20px;
     left: 30px;
     bottom: 20px;
-    background: var(--dark-teal);
+    background: var(--darkblue);
     border: 4px solid #000000;
     border-radius: 30px;
     box-shadow: 6px 7px 0 rgba(0, 0, 0);
@@ -66,8 +72,7 @@ a {
     width: 60px;
     height: 60px;
     border-radius: 50%;
-    background: #F3F7F8;
-    color: var(--dark-teal);
+    color: var(--paleblue);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -78,8 +83,7 @@ a {
     transform: scale(1.08);
 }
 .sidebar-icon.active {
-    background: var(--white);
-    color: var(--dark-teal);
+    color: var(--lightblue);
 }
 .sidebar-symbol {
     font-size: 11px;
@@ -89,7 +93,7 @@ a {
 .main-wrapper {
     width: 100%;
     min-height: 100dvh;
-    background: var(--background);
+    background: var(--beige);
     box-sizing: border-box;
 }
 .topbar {
@@ -98,7 +102,7 @@ a {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: var(--background);
+    background: var(--beige);
     margin-left: 7vw;
 }
 .brand-title {
@@ -111,13 +115,13 @@ a {
     font-family: 'Space Mono', monospace;
     font-weight: 800;
     letter-spacing: 0.5px;
-    color: #0D3D50;
+    color: var(--darkblue);
 }
 .title-verifund {
     font-size: 48px !important;
     font-family: 'Pixelify Sans', sans-serif;
     font-weight: 700;
-    color: #0D3D50;
+    color: var(--darkblue);
 }
 .organization-logos {
     display: flex;
@@ -125,8 +129,8 @@ a {
     gap: 12px;
 }
 .logo-circle {
-    width: 70px;
-    height: 70px;
+    width: 60px;
+    height: 60px;
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -155,7 +159,7 @@ a {
     margin-bottom: 20px;
 }
 .page-heading h1 {
-    color: var(--dark-teal);
+    color: var(--darkblue);
     font-size: 22px;
     font-weight: 800;
 }
@@ -174,24 +178,25 @@ a {
     display: grid;
     grid-template-columns: 2fr 3fr; /* Exact 40% / 60% proportion */
     gap: 50px;
+    row-gap: 3px !important;
     align-items: start;
 }
 .card-title {
     font-size: 1.1rem;
     font-weight: 700;
-    color: var(--dark-teal);
+    color: var(--darkblue);
     margin: 0;
     font-family: 'Space Mono', monospace
 }
 .section-title {
     margin-bottom: 9px;
-    color: var(--dark-teal);
-    font-size: 32px;
+    color: var(--darkblue);
+    font-size: 25px;
     font-weight: 800;
     font-family: 'Space Mono';
 }
 .remaining-card {
-    background: var(--light-blue);
+    background: var(--lightblue);
     border-radius: 30px;
     border: 4px solid #000000;
     box-shadow: 6px 7px 0 #000000;
@@ -205,9 +210,9 @@ a {
     justify-content: center;
 }
 .remaining-value {
-    font-size: 4rem;
+    font-size: 3rem;
     font-weight: 700;
-    color: var(--dark-teal);
+    color: var(--darkblue);
     margin: 0;
     font-family: 'Pixelify Sans', sans-serif;
 }
@@ -229,17 +234,28 @@ a {
     width: 230px;
     padding: 10px;
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
+    align-items: center;
     gap: 5px;
-    background: white;
+    background: var(--mediumblue);
     border-radius: 20px;
     border: 4px solid #000000;
     box-shadow: 6px 7px 0 #000000;
+    flex-direction: row;
+}
+.latest-item1 {
+    display: flex;
     flex-direction: column;
+}
+.latest-itembox{
+    width: 60px;
+    height: 60px;
+    background-color: var(--white);
+    border-radius: 10px !important;
 }
 .latest-item strong {
     font-size: 18px;
-    color: var(--dark-teal);;
+    color: var(--darkblue);
 }
 .pie-area {
     min-height: 40px;
@@ -248,10 +264,11 @@ a {
     justify-content: center; 
     flex-direction: row;
     gap: 40px;
+    margin-top: -25px;
 }
 .pie-chart {
-    width: 300px;
-    height: 300px;
+    width: 200px;
+    height: 200px;
     border-radius: 50%;
     border: 4px solid #000000;
     box-shadow: 6px 7px 0 #000000;
@@ -274,11 +291,11 @@ a {
 }
 .pie-labels {
     font-family: 'Space Mono';
-    font-size: 18px;
+    font-size: 15px;
 }
 .pie-labels-block {
     height: 50px;
-    width: 18px;
+    width: 15px;
     border-radius: 5px;
     border: 3px solid #000000;
 }
@@ -288,7 +305,7 @@ a {
     gap: 12px;
 }
 .total-funds {
-    background: var(--light-blue);
+    background: var(--lightblue);
     border-radius: 30px;
     border: 4px solid #000000;
     box-shadow: 6px 7px 0 #000000;
@@ -299,12 +316,13 @@ a {
     padding: clamp(12px, 4vw, 20px) clamp(12px, 4vw, 20px);
     display: flex;
     flex-direction: column;
+    margin-top: 18px;
     justify-content: center;
 }
 .total-value {
-    font-size: 4rem;
+    font-size: 3rem;
     font-weight: 700;
-    color: var(--dark-teal);
+    color: var(--darkblue);
     margin: 0;
     font-family: 'Pixelify Sans', sans-serif;
 }
@@ -325,15 +343,15 @@ a {
     transform: translateY(-1px);
 }
 .btn-primary {
-    background: var(--dark-teal);
+    background: var(--darkblue);
     color: var(--white);
 }
 .btn-secondary {
-    background: var(--light-blue);
+    background: var(--lightblue);
     color: var(--dark-teal);
 }
 .btn-light {
-    background: var(--white);
+    background: var(--beige);
     color: var(--dark-teal);
     border: 1px solid var(--light-gray);
 }
@@ -378,7 +396,7 @@ a {
     margin-bottom: 15px;
     padding-bottom: 9px;
     border-bottom: 1px solid var(--light-gray);
-    color: var(--dark-teal);
+    color: var(--darkblue);
     font-size: 11px;
     font-weight: 800;
 }
@@ -738,7 +756,7 @@ textarea.form-control {
     }
 
     .sidebar-nav {
-        padding-top: 110px;
+        padding-top: 80px;
     }
 
     .sidebar-icon {

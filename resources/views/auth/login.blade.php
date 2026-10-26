@@ -66,14 +66,22 @@
                 @enderror
             </div>
 
-            <div class="centered">
-                <span class="or-text">-- or --</span> {{-- Fixed unclosed tag & added justify-content-center --}}
-                <a href="{{ route('google.login') }}" class="ggle-base">
-                    <img src="{{ asset('images/google.png') }}" alt="Google">
-                </a>
+            <div class="centered flex-column gap-2">
                 <button type="submit" class="button-form">Sign In</button>
-            </div>
 
+                <span class="or-text">-- or --</span>
+
+                <a href="{{ route('microsoft.login') }}" class="btn btn-outline-dark w-100">
+                    Sign in with Microsoft
+                </a>
+
+                {{-- Dev Quick Login Button --}}
+                @if (app()->environment('local'))
+                    <a href="{{ route('dev.login') }}" class="btn btn-warning w-100 mt-2">
+                        ⚡ Quick Dev Login
+                    </a>
+                @endif
+            </div>
         </form>
     </div>
 @endsection
