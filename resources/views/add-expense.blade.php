@@ -58,7 +58,7 @@
                 <div class="form-section">
                     <div class="form-group">
                         <label class="form-label">Receipt / Transaction Number</label>
-                        <input type="text" name="reference_number" class="form-control" placeholder="Enter reference number">
+                        <input type="text" id="reference" name="reference_number" class="form-control" placeholder="Enter reference number">
                     </div>
                     <div class="form-group">
                         <label class="form-label" style="margin-top: 10px">Receipt Photo</label>
@@ -82,7 +82,7 @@
                             <span class="ocr-status">ACTIVE</span>
                         </div>
                         <p>
-                            If you upload a receipt photo, OpenAI will automatically scan it to auto-fill or verify your expense details!
+                            If you upload a receipt photo, Ollama will automatically scan it to auto-fill or verify your expense details!
                         </p>
                     </div>
                 </div>
@@ -149,7 +149,7 @@ document.querySelectorAll('.receipt-file-input').forEach(input => {
         statusDiv.style.display = 'block';
         statusDiv.textContent = "VeriFund is scanning your receipt...";
         statusDiv.style.fontSize = "14px";
-        statusDiv.style.color = var(--mediumblue);
+        statusDiv.style.color = "var(--mediumblue)";
 
         // 3. Prepare FormData to send to backend via AJAX
         const formData = new FormData();
@@ -170,6 +170,7 @@ document.querySelectorAll('.receipt-file-input').forEach(input => {
                 if (data.amount) document.getElementById('expenseAmount').value = data.amount;
                 if (data.date) document.getElementById('expenseDate').value = data.date;
                 if (data.category) document.getElementById('expenseCategory').value = data.category;
+                if (data.reference) document.getElementById('reference').value = data.reference;
                 if (data.path) document.getElementById('receiptPhotoPath').value = data.path;
 
                 statusDiv.textContent = "✨ Receipt scanned successfully! Review and edit below.";

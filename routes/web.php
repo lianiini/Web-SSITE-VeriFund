@@ -14,8 +14,13 @@ Route::patch('/admin/officers/{id}/approve', [AdminController::class, 'approve']
 Route::patch('/admin/officers/{id}/reject', [AdminController::class, 'reject'])->name('admin.reject');
 Route::patch('/admin/officers/{id}/position', [AdminController::class, 'updatePosition'])->name('admin.position.update');
 
-// Route::post('/receipt/parse', [ReceiptController::class, 'parseAjax'])->name('receipt.parse');
-// Route::post('/receipt/store', [ReceiptController::class, 'store'])->name('receipt.store');
+// temporary
+Route::view('/receipt/ocr-test', 'receipt-ocr-test');
+
+Route::post('/receipt/scan', [
+    ReceiptController::class,
+    'scan'
+])->name('receipt.scan');
 
 Route::post('/login', function (Request $request) {
     // 1. Validate the form inputs  
