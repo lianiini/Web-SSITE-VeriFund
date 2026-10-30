@@ -8,7 +8,7 @@
             Remaining Funds:
         </div>
         <div class="remaining-value">
-            ₱ 40,000.00
+            ₱ {{ number_format($remaining, 2) }}
         </div>
     </div>
     <div class="latest-transactions">
@@ -23,67 +23,26 @@
                 </div>
                 <div class="latest-itembox"></div>
             </div>
-            <div class="latest-item">
-                <div class="latest-item1">
-                    <strong>Category 2</strong>
-                    <p>-- amount --</p>
-                </div>
-                <div class="latest-itembox"></div>
-            </div>
-            <div class="latest-item">
-                <div class="latest-item1">
-                    <strong>Category 3</strong>
-                    <p>-- amount --</p>
-                </div>
-                <div class="latest-itembox"></div>
-            </div>
-            <div class="latest-item">
-                <div class="latest-item1">
-                    <strong>Category 4</strong>
-                    <p>-- amount --</p>
-                </div>
-                <div class="latest-itembox"></div>
-            </div>
-            <div class="latest-item">
-                <div class="latest-item1">
-                    <strong>Category 5</strong>
-                    <p>-- amount --</p>
-                </div>
-                <div class="latest-itembox"></div>
-            </div>
         </div>
     </div>
     <div class="pie-area">
-        <div class="pie-chart"></div>
+        <div class="pie-chart">
+            @if($categoryData->isEmpty())
+                <p>No expense transactions found.</p>
+            @else
+                <canvas id="PieChart"></canvas>
+            @endif
+        </div>
         <div class="pie-labels-format" style="flex-direction: column">
-            <div class="pie-labels-format" style="flex-direction: row">
-                <div class="pie-labels-block" style="background-color: var(--darkblue);"></div>
-                <div class="pie-labels-format" style="flex-direction: column; gap: 3px;">
-                    <span class="pie-labels">Category 1</span>
-                    <small class="text-muted">Amount</small>
+            @foreach($categoryData as $category => $total)
+                <div class="pie-labels-format" style="flex-direction: row">
+                    <div class="pie-labels-block" style="background-color: var(--darkblue);"></div>
+                    <div class="pie-labels-format" style="flex-direction: column; gap: 3px;">
+                        <span class="pie-labels">{{ $category }}/span>
+                        <small class="text-muted">{{ number_format($total, 2) }}</small>
+                    </div>
                 </div>
-            </div>
-            <div class="pie-labels-format" style="flex-direction: row">
-                <div class="pie-labels-block" style="background-color: var(--dimblue);"></div>
-                <div class="pie-labels-format" style="flex-direction: column; gap: 3px;">
-                    <span class="pie-labels">Category 2</span>
-                    <small class="text-muted">Amount</small>
-                </div>
-            </div>
-            <div class="pie-labels-format" style="flex-direction: row">
-                <div class="pie-labels-block" style="background-color: var(--mediumblue);"></div>
-                <div class="pie-labels-format" style="flex-direction: column; gap: 3px;">
-                    <span class="pie-labels">Category 3</span>
-                    <small class="text-muted">Amount</small>
-                </div>
-            </div>
-            <div class="pie-labels-format" style="flex-direction: row">
-                <div class="pie-labels-block" style="background-color: var(--lightblue)"></div>
-                <div class="pie-labels-format" style="flex-direction: column; gap: 3px;">
-                    <span class="pie-labels">Category 4</span>
-                    <small class="text-muted">Amount</small>
-                </div>
-            </div>
+            @endforeach
         </div>
     </div>
     <div>
@@ -99,9 +58,40 @@
             Total Funds:
         </div>
         <div class="total-value">
-            ₱ 60,000.00
+            ₱ {{ number_format($totalbalance, 2) }}
         </div>
     </div>
 </div>
+
+<script>
+    const ctx = document.getElementById('myPieChart').getContext('2d');
+    
+    const myPieChart = new Chart(ctx, {
+        type: 'doughnut', // You can also change this to 'doughnut'
+        data: {
+            labels: {!! json_encode($labels) !!},
+            datasets: [{
+                data: {!! json_encode($data) !!},
+                backgroundColor: [
+                    '#3b82f6', // Blue
+                    '#ef4444', // Red
+                    '#10b981', // Green
+                    '#f59e0b', // Amber
+                    '#8b5cf6', // Purple
+                    '#ec4899'  // Pink
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                }
+            }
+        }
+    });
+</script>
 
 @endsection

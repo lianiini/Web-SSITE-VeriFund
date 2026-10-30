@@ -11,19 +11,10 @@ class Transaction extends Model
         'amount',
         'title',
         'category',
-        'student_name',
-        'student_id',
-        'payment_type',
+        'transaction_date',
         'payment_method',
         'receipt_number',
         'receipt_photo',
-        'description',
         'notes',
-        'transaction_date',
-    ];
-
-    protected $casts = [
-        'amount' => 'decimal:2',
-        'transaction_date' => 'datetime',
     ];
 }

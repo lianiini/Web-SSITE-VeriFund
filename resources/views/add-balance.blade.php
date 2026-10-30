@@ -17,37 +17,56 @@
             Payment Information
         </div>
         <div class="card form-card">
-            <form action="#" method="POST" onsubmit="event.preventDefault(); alert('UI only — balance was not saved to a database.');">
+            <form action="{{ route('transactions.store') }}" method="POST">
                 @csrf
                 <div class="form-section">
                     <div class="form-grid">
+                        <div class="form-group full">
+                            <label class="form-label">Balance Title</label>
+                            <input type="text" class="form-control" name="title" placeholder="What was this expense for?">
+                            @error('title')
+                                <span class="text-red-500 text-xs">{{ $message }}</span>
+                            @enderror
+                        </div>
                         <div class="form-group">
                             <label class="form-label">Amount</label>
-                            <input type="number" step="0.01" class="form-control" id="amount" placeholder="Enter Amount">
+                            <input type="number" step="0.01" name="amount" class="form-control" id="amount" placeholder="Enter Amount">
+                            @error('amount')
+                                <span class="text-red-500 text-xs">{{ $message }}</span>
+                            @enderror
                         </div>
                         <div class="form-group">
                             <label class="form-label">Date</label>
-                            <input type="date" class="form-control" value="{{ date('Y-m-d') }}">
+                            <input type="date" name="transaction_date" class="form-control" value="{{ date('Y-m-d') }}">
+                            @error('transaction_date')
+                                <span class="text-red-500 text-xs">{{ $message }}</span>
+                            @enderror
                         </div>
                         <div class="form-group">
                             <label class="form-label">Payment Type</label>
-                            <select class="form-control">
+                            <select class="form-control" name="category">
                                 <option value="">Select payment type</option>
-                                <option>Membership</option>
-                                <option>Registration</option>
-                                <option>Event</option>
-                                <option>Donation</option><option>Other</option>
+                                <option>Membership Fee</option>
+                                <option>Event Profit</option>
+                                <option>Donation</option>
+                                <option>Other</option>
                             </select>
+                            @error('category')
+                                <span class="text-red-500 text-xs">{{ $message }}</span>
+                            @enderror
                         </div>
                         <div class="form-group">
                             <label class="form-label">Payment Method</label>
-                            <select class="form-control">
+                            <select class="form-control" name="payment_method">
                                 <option value="">Select payment method</option>
                                 <option>Cash</option>
                                 <option>GCash</option>
                                 <option>Bank Transfer</option>
                                 <option>Other</option>
                             </select>
+                            @error('payment_method')
+                                <span class="text-red-500 text-xs">{{ $message }}</span>
+                            @enderror
                         </div>
                     </div>
                 </div>
@@ -59,10 +78,13 @@
                 <div class="form-section">
                     <div class="form-group">
                         <label class="form-label">Notes</label>
-                        <textarea class="form-control" placeholder="Add any additional information about this payment..."></textarea>
+                        <textarea name="notes" class="form-control" placeholder="Add any additional information about this payment..."></textarea>
+                        @error('notes')
+                            <span class="text-red-500 text-xs">{{ $message }}</span>
+                        @enderror
                     </div>
                 </div>
-            </form>
+            
         </div>
         <div class="form-actions">
             <a href="{{ route('dashboard') }}" class="btn btn-light">
@@ -72,6 +94,7 @@
                 Add Balance
             </button>
         </div>
+            </form>
     </div>
     <div style="display: flex; flex-direction:column; gap: 20px">
         <div class="form-section-title">
@@ -81,18 +104,47 @@
             <div class="preview-list">
                 <div class="preview-row">
                     <span>Remaining Funds:</span>
-                    <span>₱24,580.00</span>
+                    <span>₱  {{ number_format($remaining, 2) }}</span>
                 </div>
                 <div class="preview-row">
                     <span>Payment Amount:</span>
-                    <span id="previewAmount">₱0.00</span>
+                    <p>₱ <span id="liveamount"></span></p>
                 </div>
                 <div class="preview-row">
                     <span>New Remaining Funds:</span>
-                    <span id="projectedBalance">₱24,580.00</span>
+                    <p>₱ <span id="newBalance"></span></p>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+    const inputField = document.getElementById('amount');
+    const liveOutput = document.getElementById('liveamount');
+    const newBalanceOutput = document.getElementById('newBalance');
+    
+    const currentRemaining = {{ $remaining }};
+
+    inputField.addEventListener('input', function (e) {
+        const typedValue = e.target.value;
+        const amountNum = parseFloat(typedValue) || 0;
+
+        // Format with commas and 2 decimal places
+        const formattedAmount = amountNum.toLocaleString('en-US', { 
+            minimumFractionDigits: 2, 
+            maximumFractionDigits: 2 
+        });
+
+        liveOutput.textContent = typedValue ? formattedAmount : '0.00';
+
+        const calculatedBalance = currentRemaining + amountNum;
+        
+        // Format the new balance with commas too
+        newBalanceOutput.textContent = calculatedBalance.toLocaleString('en-US', { 
+            minimumFractionDigits: 2, 
+            maximumFractionDigits: 2 
+        });
+    });
+</script>
 @endsection

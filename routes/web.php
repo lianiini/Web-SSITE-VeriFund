@@ -5,6 +5,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Auth\SocialController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ReceiptController;
 
 // Admin Approval Routes
 Route::get('/admin/pending-officers', [AdminController::class, 'index'])->name('admin.pending');
@@ -12,8 +14,11 @@ Route::patch('/admin/officers/{id}/approve', [AdminController::class, 'approve']
 Route::patch('/admin/officers/{id}/reject', [AdminController::class, 'reject'])->name('admin.reject');
 Route::patch('/admin/officers/{id}/position', [AdminController::class, 'updatePosition'])->name('admin.position.update');
 
+// Route::post('/receipt/parse', [ReceiptController::class, 'parseAjax'])->name('receipt.parse');
+// Route::post('/receipt/store', [ReceiptController::class, 'store'])->name('receipt.store');
+
 Route::post('/login', function (Request $request) {
-    // 1. Validate the form inputs
+    // 1. Validate the form inputs  
     $credentials = $request->validate([
         'email' => ['required', 'email'],
         'password' => ['required'],
@@ -46,17 +51,16 @@ Route::get('/auth/microsoft/callback', function () {
 Route::get('/auth/microsoft', [MicrosoftAuthController::class, 'redirect'])->name('microsoft.login');
 Route::get('/auth/microsoft/callback', [MicrosoftAuthController::class, 'callback']);
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
 Route::get('/records', function () {
     return view('records');
 })->name('records');
 
-Route::get('/add-balance', function () {
-    return view('add-balance');
-})->name('add-balance');
+use App\Http\Controllers\BalanceController;
+
+Route::get('/add-balance', [BalanceController::class, 'index'])->name('add-balance');
+Route::post('/add-balance', [BalanceController::class, 'store'])->name('transactions.store');
 
 Route::get('/add-expense', function () {
     return view('add-expense');
