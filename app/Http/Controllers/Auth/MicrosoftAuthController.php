@@ -17,30 +17,35 @@ class MicrosoftAuthController extends Controller
     public function callback()
     {
         try {
-            $microsoftUser = Socialite::driver('azure')->user();
-            $user = User::firstOrCreate(
-                ['email' => $microsoftUser->getEmail()],
-                [
-                    'name' => $microsoftUser->getName(),
-                    'password' => bcrypt(str_random(16)), // Dummy password since they use Microsoft
-                    'is_approved' => false, // Default: requires admin approval
-                ]
-            );
+            $msUser = Socialite::driver('azure')->user();
+            $user = User::where('microsoft_id', $msUser->id)
+                        ->orWhere('email', $msUser->getEmail())
+                        ->first();
 
-            // Check if the admin has approved this school account
-            if (!$user->is_approved) {
-                return redirect()->route('login')->with('error', 'Your school account is pending admin approval.');
+            if (!$user) {
+                // If they don't exist, automatically register them as a PENDING officer
+                $user = User::create([
+                    'name' => $msUser->getName(),
+                    'email' => $msUser->getEmail(),
+                    'microsoft_id' => $msUser->id,
+                    'role' => 'officer',
+                    'status' => 'pending', // Hits your approval queue automatically!
+                ]);
             }
 
-            // Log the user in
-            Auth::login($user);
+            if ($user->status === 'pending') {
+                return redirect('/')->with('error', 'Your account is currently awaiting admin approval.');
+            }
 
-            return redirect()->intended('/dashboard');
+            if ($user->status === 'rejected') {
+                return redirect('/')->with('error', 'Your account access has been rejected.');
+            }
+
+            Auth::login($user);
+            return redirect('/dashboard');
 
         } catch (\Exception $e) {
-            \Log::error($e->getMessage());
-            return redirect()->route('login')->with('error', '...');
-            return redirect()->route('login')->with('error', 'Failed to authenticate with Microsoft. Please try again.');
+            return redirect('/')->with('error', 'Microsoft Login Error: ' . $e->getMessage());
         }
     }
 }
