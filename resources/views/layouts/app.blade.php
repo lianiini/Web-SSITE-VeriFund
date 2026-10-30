@@ -21,54 +21,65 @@
 </head>
 
 <body>
-<div class="website">
-    <aside class="sidebar">
-        <nav class="sidebar-nav">
-            <a href="{{ route('dashboard') }}" class="sidebar-icon {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Dashboard">
-                <span class="sidebar-symbol">
-                    <i class="fi fi-sr-home"></i>
-                </span>
-            </a>
-            <a href="{{ route('records') }}" class="sidebar-icon {{ request()->routeIs('records') ? 'active' : '' }}" title="Records">
-                <span class="sidebar-symbol">
-                    <i class="fi fi-sr-receipt"></i>
-                </span>
-            </a>
-            <a href="{{ route('add-balance') }}" class="sidebar-icon {{ request()->routeIs('add-balance') ? 'active' : '' }}" title="Add Balance">
-                <span class="sidebar-symbol">
-                    +
-                </span>
-            </a>
-            <a href="{{ route('add-expense') }}" class="sidebar-icon {{ request()->routeIs('add-expense') ? 'active' : '' }}" title="Add Expense">
-                <span class="sidebar-symbol">
-                    −
-                </span>
-            </a>
-        </nav>
-    </aside>
+    <div class="circle" style="width: 180px; background: var(--mediumblue); top: -50px; left: -30px;"></div>
+    <div class="circle" style="width: 50px; background: var(--pale blue); top: 120px; left: 100px;"></div>
+    <div class="circle" style="width: 150px; background: var(--mediumblue); top: 280px; right: -40px;"></div>
+    <div class="circle" style="width: 70px; background: var(--paleblue); top: 400px; right: -20px;"></div>
+    <div class="circle" style="width: 130px; background: var(--mediumblue); bottom: 80px; left: -10px;"></div>
+    <div class="circle" style="width: 70px; background: var(--paleblue); bottom: 47px; left: -15px;"></div>
 
-    <div class="main-wrapper">
-        <header class="topbar">
-            <div class="brand-title">
-                <span class="title-ssite">SSITE</span>
-                <span class="title-verifund">VeriFund</span>
-            </div>
-            <div class="organization-logos">
-                <div>
-                    <img src="{{ asset('images/MCC.png') }}" alt="MCC" class="logo-circle">
+    <div class="website">
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <a href="{{ route('dashboard') }}" class="sidebar-icon {{ request()->routeIs('dashboard') ? 'active' : '' }}" title="Dashboard">
+                    <span class="sidebar-symbol">
+                        <i class="fi fi-sr-home"></i>
+                    </span>
+                </a>
+                <a href="{{ route('records') }}" class="sidebar-icon {{ request()->routeIs('records') ? 'active' : '' }}" title="Records">
+                    <span class="sidebar-symbol">
+                        <i class="fi fi-sr-receipt"></i>
+                    </span>
+                </a>
+                <a href="{{ route('add-balance') }}" class="sidebar-icon {{ request()->routeIs('add-balance') ? 'active' : '' }}" title="Add Balance">
+                    <span class="sidebar-symbol">
+                        <i class="fi fi-sr-usd-circle"></i>
+                    </span>
+                </a>
+                <a href="{{ route('add-expense') }}" class="sidebar-icon {{ request()->routeIs('add-expense') ? 'active' : '' }}" title="Add Expense">
+                    <span class="sidebar-symbol">
+                        <i class="fi fi-sr-file-invoice-dollar"></i>
+                    </span>
+                </a>
+                <a href="#" class="sidebar-icon}" title="Profile">
+                    <span class="sidebar-symbol">
+                        <i class="fi fi-sr-user"></i>
+                    </span>
+                </a>
+            </nav>
+        </aside>
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="brand-title">
+                    <span class="title-ssite">SSITE</span>
+                    <span class="title-verifund">VeriFund</span>
                 </div>
-                <div>
-                    <img src="{{ asset('images/ICS.png') }}" alt="ICS" class="logo-circle">
+                <div class="organization-logos">
+                    <div>
+                        <img src="{{ asset('images/MCC.png') }}" alt="MCC" class="logo-circle">
+                    </div>
+                    <div>
+                        <img src="{{ asset('images/ICS.png') }}" alt="ICS" class="logo-circle">
+                    </div>
+                    <div>
+                        <img src="{{ asset('images/SSITE.png') }}" alt="SSITE"  class="logo-circle">
+                    </div>
                 </div>
-                <div>
-                    <img src="{{ asset('images/SSITE.png') }}" alt="SSITE"  class="logo-circle">
-                </div>
-            </div>
-        </header>
-        <main class="main-content">
-            @yield('content')
-        </main>
+            </header>
+            <main class="main-content">
+                @yield('content')
+            </main>
+        </div>
     </div>
-</div>
 </body>
 </html>

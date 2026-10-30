@@ -40,10 +40,16 @@ a {
     text-decoration: none;
     color: inherit;
 }
+.circle {
+    aspect-ratio: 1; /* Automatically makes the height match the width */
+    border-radius: 50%;
+    position: fixed;
+    z-index: -1;
+}
 .website {
     min-height: 100vh;
     display: flex;
-    background: var(--beige);
+    background-color: transparent;
 }
 .sidebar {
     width: var(--sidebar-width);
@@ -62,11 +68,11 @@ a {
 }
 .sidebar-nav {
     width: 100%;
-    padding-top: 155px;
+    padding: 120px 0 120px 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 13px;
+    justify-content: space-between;
 }
 .sidebar-icon {
     width: 60px;
@@ -93,7 +99,6 @@ a {
 .main-wrapper {
     width: 100%;
     min-height: 100dvh;
-    background: var(--beige);
     box-sizing: border-box;
 }
 .topbar {
@@ -102,7 +107,6 @@ a {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: var(--beige);
     margin-left: 7vw;
 }
 .brand-title {
@@ -160,8 +164,9 @@ a {
 }
 .page-heading h1 {
     color: var(--darkblue);
-    font-size: 22px;
+    font-size: 32px;
     font-weight: 800;
+    font-family: 'Pixelify Sans';
 }
 .page-heading p {
     margin-top: 5px;
@@ -345,21 +350,26 @@ a {
 .btn-primary {
     background: var(--darkblue);
     color: var(--white);
+    border: 3px solid #000000;
+    box-shadow: 3px 3px 0 #000000;
 }
 .btn-secondary {
     background: var(--lightblue);
-    color: var(--dark-teal);
+    color: var(--darkblue);
+    border: 3px solid #000000;
+    box-shadow: 3px 3px 0 #000000;
 }
 .btn-light {
-    background: var(--beige);
-    color: var(--dark-teal);
-    border: 1px solid var(--light-gray);
+    background: var(--paleblue);
+    color: var(--darkblue);
+    border: 3px solid #000000;
+    box-shadow: 3px 3px 0 #000000;
 }
 .card {
-    background: var(--white);
-    border-radius: 8px;
-    border: none;
-    box-shadow: none;
+    background: var(--lightblue);
+    border-radius: 20px;
+    border: 5px solid #000000;
+    box-shadow: 5px 5px 0 #000000;
 }
 .card-header {
     min-height: 60px;
@@ -393,12 +403,10 @@ a {
     margin-bottom: 0;
 }
 .form-section-title {
-    margin-bottom: 15px;
-    padding-bottom: 9px;
-    border-bottom: 1px solid var(--light-gray);
     color: var(--darkblue);
-    font-size: 11px;
-    font-weight: 800;
+    font-size: 24px;
+    font-family: 'Pixelify Sans';
+    font-weight: 900;
 }
 .form-grid {
     display: grid;
@@ -417,7 +425,7 @@ a {
     grid-column: 1 / -1;
 }
 .form-label {
-    color: var(--dark-teal);
+    color: var(--darkblue);
     font-size: 15px;
     font-weight: 700;
 }
@@ -434,16 +442,13 @@ a {
     min-height: 45px;
     padding: 0 11px;
     background: var(--white);
-    color: var(--dark-teal);
+    color: var(--darkblue);
     border: 2px solid #000000;
-    box-shadow: 6px 7px 0px #000000;
-    border-radius: 6px;
+    border-radius: 12px;
     outline: none;
     font-size: 15px;
 }
 .form-control:focus {
-    border-color: var(--dark-teal);
-    box-shadow: 6px 7px 0px #000000;
     font-family: 'Space Mono';
 }
 textarea.form-control {
@@ -459,35 +464,11 @@ textarea.form-control {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    padding-top: 18px;
-    border-top: 1px solid var(--light-gray);
 }
 .preview-card {
     padding: 20px;
     position: sticky;
     top: 20px;
-}
-.preview-title {
-    margin-bottom: 15px;
-    color: var(--dark-teal);
-    font-size: 11px;
-    font-weight: 800;
-}
-.balance-preview {
-    padding: 18px;
-    margin-bottom: 14px;
-    background: var(--dark-teal);
-    color: var(--white);
-    border-radius: 8px;
-}
-.balance-preview-label {
-    color: #B9D2DE;
-    font-size: 8px;
-}
-.balance-preview-value {
-    margin-top: 7px;
-    font-size: 21px;
-    font-weight: 800;
 }
 .preview-list {
     display: flex;
@@ -498,31 +479,28 @@ textarea.form-control {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid var(--light-gray);
 }
 .preview-row:last-child {
-    border-bottom: 0;
+    border-top: 2px solid var(--mediumblue);
 }
-.preview-row span:first-child {
-    color: var(--gray);
-    font-size: 8px;
-}
-.preview-row span:last-child {
-    color: var(--dark-teal);
-    font-size: 9px;
+.preview-row span {
+    color: var(--darkblue);
+    font-size: 12px;
     font-weight: 700;
 }
+
 .receipt-upload {
     min-height: 170px;
     padding: 20px;
-    background: #F8FCFE;
-    border: 2px dashed #BDD3DC;
+    background: var(--white);
+    border: 2px dashed var(--paleblue);
     border-radius: 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
+    margin-top: 10px;
 }
 .receipt-icon {
     width: 45px;
@@ -823,24 +801,21 @@ textarea.form-control {
 }
 .dark-curve {
     position: fixed;
-    width: 150vw;          
-    height: 150vh;           
-    background-color: var(--dark-teal);
-    border-radius: 50%;    
-    left: 55%;
-    bottom: -100vh;          
-    transform: translateX(-40%);
+    width: 25vw;          
+    height: 8vh;           
+    background-color: var(--lightblue);
+    border-radius: 20px;    
+    right: 34vw;
+    top: 24vh;
     z-index: 1;
 }
 .card-container {
     position: fixed;
     z-index: 10;
-    background-color: color-mix(in srgb, var(--light-blue) 60%, transparent);
     width: 620px;
     max-width: 90%;
     border-radius: 36px;
     padding: 40px 45px 50px 45px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
 }
 .card-header {
     display: flex;
@@ -858,9 +833,19 @@ textarea.form-control {
     align-items: center;
     margin-top: -10px;
 }
+verifund-design{
+    background-color: var(--darkblue);
+    width: 120px;
+    height: 50px;
+    border-radius: 10px;
+    position: fixed;
+    top: 10px;
+    left: 30px;
+    z-index: 10;
+}
 .title-ssite2 {
     font-family: 'Space Mono', sans-serif;
-    font-size: 40px;
+    font-size: 30px;
     font-weight: 700;
     color: var(--dark-teal);
     text-shadow: 3px 2px 0px var(--gray);
@@ -870,9 +855,9 @@ textarea.form-control {
 }
 .title-verifund2 {
     font-family: 'Pixelify Sans', sans-serif;
-    font-size: 100px;
+    font-size: 80px;
     font-weight: 700;
-    color: var(--dark-teal);
+    color: var(--darkblue);
     margin-top: 4px;
     line-height: 1;
     text-align: center;
@@ -907,11 +892,11 @@ textarea.form-control {
     align-items: center;
     width: 170px;
     height: 180px;
-    background-color: var(--light-blue-2);
+    background-color: var(--mediumblue);
     border: 4px solid #000000;
     border-radius: 15px;
     text-decoration: none;
-    color: var(--dark-teal);
+    color: var(--darkblue);
     font-family: 'Pixelify Sans', sans-serif;
     font-size: 30px;
     font-weight: 600;
@@ -927,12 +912,13 @@ textarea.form-control {
     transform: translate(2px, 2px);
 }
 .mb-custom {
-    margin-bottom: 20px; /* Or any pixel/rem value */
+    margin-bottom: 20px;
+    margin-top: 10px;
 }
 .button-form {
     width: 150px;
     height: 50px;
-    background-color: var(--light-blue-2);
+    background-color: var(--lightblue);
     border: 4px solid #000000;
     border-radius: 10px;
     color: var(--dark-teal);

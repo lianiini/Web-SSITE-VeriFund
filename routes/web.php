@@ -1,49 +1,24 @@
 <?php
-
+use App\Http\Controllers\Auth\MicrosoftAuthController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-// use App\Http\Controllers\GoogleAuthController; // Commented out for now
-
-/*
-|--------------------------------------------------------------------------
-| Authentication Routes
-|--------------------------------------------------------------------------
-*/
+use App\Http\Controllers\Auth\SocialController;
 
 Route::get('/dev-login', function (Request $request) {
-    // 1. Manually set a dummy user session without touching the database
-    session(['dev_logged_in' => true, 'user_name' => 'Dev Admin']);
-
-    // 2. Redirect straight to the dashboard
     return redirect()->route('dashboard');
 })->name('dev.login');
 
-// Redirect root path directly to the login page
 Route::get('/', function () {
-    return view('welcome');
-})->name('welcome');
-
-Route::get('/login', function () {
     return view('auth.login');
 })->name('login');
-
-// --- TEMPORARY MICROSOFT PLACEHOLDER ---
-// You can build the actual MicrosoftAuthController later when you're ready
-Route::get('/auth/microsoft', function () {
-    return redirect('/login')->with('error', 'Microsoft login is coming soon!');
-})->name('microsoft.login');
 
 Route::get('/auth/microsoft/callback', function () {
     // Handle callback later
 });
 
-
-/*
-|--------------------------------------------------------------------------
-| Application Pages
-|--------------------------------------------------------------------------
-*/
+Route::get('/auth/microsoft', [MicrosoftAuthController::class, 'redirect'])->name('microsoft.login');
+Route::get('/auth/microsoft/callback', [MicrosoftAuthController::class, 'callback']);
 
 Route::get('/dashboard', function () {
     return view('dashboard');
@@ -71,7 +46,6 @@ Route::post('/login', function (Request $request) {
     // 2. Attempt to log the user in using Laravel's Auth
     if (Auth::attempt($credentials)) {
         $request->session()->regenerate();
-
         return redirect()->intended('/dashboard');
     }
 

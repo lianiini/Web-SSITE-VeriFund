@@ -86,7 +86,14 @@
             </div>
         </div>
     </div>
-    <div></div>
+    <div>
+        <div class="section-title">
+            <span>Activity Logs</span>
+        </div>
+        <div>
+            
+        </div>
+    </div>
     <div class="total-funds">
         <div class="card-title">
             Total Funds:
