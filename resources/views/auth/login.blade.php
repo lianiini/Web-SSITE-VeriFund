@@ -62,12 +62,6 @@
                 <span>Sign in with Microsoft</span>
             </a>
             <button type="submit" class="button-form">Sign In</button>
-            {{-- Dev Quick Login Button --}}
-            @if (app()->environment('local'))
-                <a href="{{ route('dev.login') }}" class="btn btn-warning w-100 mt-2">
-                    ⚡ Quick Dev Login
-                </a>
-            @endif
         </div>
     </form>
 </div>

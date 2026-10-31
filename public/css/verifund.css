@@ -464,6 +464,11 @@ textarea.form-control {
     position: sticky;
     top: 20px;
 }
+.form-layout > div:last-child {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+}
 .preview-list {
     display: flex;
     flex-direction: column;
@@ -482,7 +487,6 @@ textarea.form-control {
     font-size: 12px;
     font-weight: 700;
 }
-
 .receipt-upload {
     min-height: 170px;
     padding: 20px;
@@ -558,6 +562,14 @@ textarea.form-control {
     color: var(--gray);
     font-size: 8px;
     line-height: 1.5;
+}
+#ocrConfirmation {
+    width: 100%;
+    text-align: center;
+    margin-top: 15px;
+}
+#ocrConfirmation .receipt-buttons {
+    justify-content: center;
 }
 .table-card {
     overflow: hidden;

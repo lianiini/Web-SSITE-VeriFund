@@ -4,7 +4,7 @@
 <div class="page-heading">
     <div>
         <h1>Add Expense</h1>
-        <p>Record an organization expense or outgoing transaction.</p>
+        <p>You can use the OCR below to autofill the text fields. Please verify the scanned results before continuing!</p>
     </div>
     <div class="heading-actions">
         <a href="{{ route('dashboard') }}" class="btn btn-light">Back</a>
@@ -16,7 +16,7 @@
             Expense Information
         </div>
         <div class="card form-card">
-            <form action="{{ route('receipt.store') }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ route('expenses.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
 
                 <input type="hidden" name="receipt_photo" id="receiptPhotoPath">
@@ -71,19 +71,25 @@
                         <strong id="uploadTitle">Upload Receipt</strong>
                         <span id="uploadDescription">JPG, PNG or JPEG up to 5MB</span>
                         <div class="receipt-buttons">
-                            <label class="btn btn-light">Camera<input type="file" accept="image/*" name="receipt_photo" capture="environment" id="cameraInput" class="receipt-file-input" hidden></label>
-                            <label class="btn btn-secondary">Gallery<input type="file" accept="image/*" name="receipt_photo" id="galleryInput" class="receipt-file-input" hidden></label>
+                            <label class="btn btn-light">Camera<input type="file" accept="image/*" capture="environment" id="cameraInput" class="receipt-file-input" hidden></label>
+                            <label class="btn btn-secondary">Gallery<input type="file" accept="image/*" id="galleryInput" class="receipt-file-input" hidden></label>
                         </div>
-                        <div id="aiStatus" class="text-sm text-blue-600 mt-2 font-semibold" style="display:none;">🤖 AI is scanning your receipt...</div>
                     </div>
                     <div class="ocr-box">
                         <div class="ocr-header">
                             <strong>Receipt OCR</strong>
                             <span class="ocr-status">ACTIVE</span>
                         </div>
-                        <p>
-                            If you upload a receipt photo, Ollama will automatically scan it to auto-fill or verify your expense details!
-                        </p>
+                        <p>If you upload a receipt photo, VeriFund will automatically scan it to auto-fill or verify your expense details!</p>
+                        <div id="ocrConfirmation" style="display:none; margin-top:15px;">
+                            <strong>Receipt uploaded! What would you like to do?</strong>
+                            <div class="receipt-buttons">
+                                <button type="button" id="scanReceipt" class="btn btn-primary">Scan with OCR</button>
+                                <button type="button" id="skipOCR" class="btn btn-light">Skip OCR</button>
+                            </div>
+                        </div>
+                        <br>
+                        <div id="aiStatus" class="text-sm text-blue-600 mt-2 font-semibold text-center" style="display:none;">Verifund is scanning your receipt...</div>
                     </div>
                 </div>
         </div>
@@ -112,15 +118,15 @@
             <div class="preview-list">
                 <div class="preview-row">
                     <span>Remaining Funds:</span>
-                    <span>₱24,580.00</span>
+                    <span>₱ {{ number_format($remaining, 2) }}</span>
                 </div>
                 <div class="preview-row">
                     <span>Expense Amount:</span>
-                    <span id="expensePreview">₱0.00</span>
+                    <p>₱ <span id="liveamount"></span></p>
                 </div>
                 <div class="preview-row">
                     <span>New Remaining Funds:</span>
-                    <span id="remainingPreview">₱24,580.00</span>
+                    <p>₱ <span id="newBalance"></span></p>
                 </div>
             </div>
         </div>
@@ -128,66 +134,209 @@
 </div>
 
 <script>
-document.querySelectorAll('.receipt-file-input').forEach(input => {
-    input.addEventListener('change', async function(e) {
-        const file = e.target.files[0];
-        if (!file) return;
+    // 1. LIVE EXPENSE AMOUNT AND BALANCE
+    const inputField = document.getElementById('expenseAmount');
+    const liveOutput = document.getElementById('liveamount');
+    const newBalanceOutput = document.getElementById('newBalance');
 
-        // 1. Show local image preview
-        const reader = new FileReader();
-        reader.onload = function(event) {
-            const preview = document.getElementById('receiptPreview');
-            const icon = document.getElementById('receiptIcon');
-            preview.src = event.target.result;
-            preview.style.display = 'block';
-            if (icon) icon.style.display = 'none';
+    const currentRemaining = {{ $remaining }};
+
+    inputField.addEventListener('input', function(e) {
+        const typedValue = e.target.value;
+        const amountNum = parseFloat(typedValue) || 0;
+        const formattedAmount = amountNum.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        liveOutput.textContent = typedValue ? formattedAmount : '0.00';
+        const calculatedBalance = currentRemaining - amountNum;
+        newBalanceOutput.textContent = calculatedBalance.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    });
+
+    // 2. RECEIPT UPLOAD VARIABLES
+    let selectedReceipt = null;
+    const receiptPreview = document.getElementById('receiptPreview');
+    const receiptIcon = document.getElementById('receiptIcon');
+    const uploadTitle = document.getElementById('uploadTitle');
+    const uploadDescription = document.getElementById('uploadDescription');
+    const ocrConfirmation = document.getElementById('ocrConfirmation');
+    const scanButton = document.getElementById('scanReceipt');
+    const skipButton = document.getElementById('skipOCR');
+    const statusDiv = document.getElementById('aiStatus');
+    const receiptPhotoPath = document.getElementById('receiptPhotoPath');
+
+    // 1. CAMERA AND GALLERY UPLOAD
+    document.querySelectorAll('.receipt-file-input').forEach(input => {
+        input.addEventListener('change', async function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            // Check file type
+            if (!file.type.startsWith('image/')) {
+                alert('Please select a valid image.');
+                e.target.value = '';
+                return;
+            }
+            // Check file size (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Receipt image must not exceed 5MB.');
+                e.target.value = '';
+                return;
+            }
+            selectedReceipt = file;
+
+            // Clear previous receipt path
+            receiptPhotoPath.value = '';
+
+            // Show image preview
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                receiptPreview.src = event.target.result;
+                receiptPreview.style.display = 'block';
+
+                if (receiptIcon) {
+                    receiptIcon.style.display = 'none';
+                }
+            };
+
+            reader.readAsDataURL(file);
+
+            uploadTitle.textContent = 'Uploading Receipt...';
+            uploadDescription.textContent = file.name;
+
+            ocrConfirmation.style.display = 'none';
+
+            // 2. UPLOAD IMAGE TO LARAVEL
+            const formData = new FormData();
+
+            formData.append('receipt', file);
+            formData.append('_token', '{{ csrf_token() }}');
+
+            try {
+                const response = await fetch("{{ route('receipt.upload') }}", {method: 'POST', body: formData, headers: {'Accept': 'application/json'}});
+                const data = await response.json();
+
+                if (!response.ok || !data.success || !data.path) {
+                    throw new Error(data.message || 'Receipt upload failed.');
+                }
+
+                // Save returned storage path
+                receiptPhotoPath.value = data.path;
+
+                uploadTitle.textContent = 'Receipt Uploaded';
+                uploadDescription.textContent = file.name;
+
+                statusDiv.style.display = 'none';
+                ocrConfirmation.style.display = 'block';
+
+            } catch (error) {
+                console.error('UPLOAD ERROR:', error);
+
+                selectedReceipt = null;
+                receiptPhotoPath.value = '';
+
+                uploadTitle.textContent = 'Upload Failed';
+                statusDiv.textContent = '⚠️ ' + error.message;
+                statusDiv.style.color = '#ef4444';
+            }
+        });
+    });
+
+    // 3. SCAN RECEIPT USING OCR
+    scanButton.addEventListener('click', async function() {
+        const path = receiptPhotoPath.value;
+
+        if (!path) {
+            alert('Please upload a receipt first.');
+            return;
         }
-        reader.readAsDataURL(file);
 
-        // 2. Show AI scanning status indicator
-        const statusDiv = document.getElementById('aiStatus');
         statusDiv.style.display = 'block';
-        statusDiv.textContent = "VeriFund is scanning your receipt...";
-        statusDiv.style.fontSize = "14px";
-        statusDiv.style.color = "var(--mediumblue)";
+        statusDiv.textContent = 'VeriFund is scanning your receipt...';
+        statusDiv.style.color = 'var(--mediumblue)';
 
-        // 3. Prepare FormData to send to backend via AJAX
+        scanButton.disabled = true;
+        skipButton.disabled = true;
+
         const formData = new FormData();
-        formData.append('receipt_photo', file);
+
+        // Send the stored image path, NOT the image file
+        formData.append('path', path);
         formData.append('_token', '{{ csrf_token() }}');
 
         try {
-            const response = await fetch("{{ route('receipt.parse') }}", {
-                method: 'POST',
-                body: formData
-            });
+            const response = await fetch("{{ route('receipt.parse') }}", {method: 'POST', body: formData, headers: {'Accept': 'application/json'}});
 
-            const data = await response.json();
+            console.log('HTTP Status:', response.status);
+            const responseText = await response.text();
+            console.log('Server Response:', responseText);
 
-            if (response.ok) {
-                // Auto-fill the form fields
-                if (data.title) document.getElementById('expenseTitle').value = data.title;
-                if (data.amount) document.getElementById('expenseAmount').value = data.amount;
-                if (data.date) document.getElementById('expenseDate').value = data.date;
-                if (data.category) document.getElementById('expenseCategory').value = data.category;
-                if (data.reference) document.getElementById('reference').value = data.reference;
-                if (data.path) document.getElementById('receiptPhotoPath').value = data.path;
+            let data;
 
-                statusDiv.textContent = "✨ Receipt scanned successfully! Review and edit below.";
-                statusDiv.style.color = "#10b981";
+            try {
+                data = JSON.parse(responseText);
+            } catch (error) {
+                throw new Error('Server returned invalid JSON. Check Laravel logs.');
+            }
+            if (response.ok && data.success) {
+                // Autofill amount
+                if (data.amount !== null && data.amount !== undefined) {
+                    document.getElementById('expenseAmount').value = data.amount;
+                    document.getElementById('expenseAmount').dispatchEvent(new Event('input'));
+                }
+
+                // Autofill date
+                if (data.date) {
+                    document.getElementById('expenseDate').value = data.date;
+                }
+
+                // Autofill reference number
+                if (data.reference) {
+                    document.getElementById('reference').value = data.reference;
+                }
+
+                // Keep returned path
+                if (data.path) {
+                    receiptPhotoPath.value = data.path;
+                }
+
+                statusDiv.textContent = 'Receipt scanned successfully! Review the extracted information.';
+                statusDiv.style.color = '#10b981';
+                uploadTitle.textContent = 'Receipt Scanned';
+                ocrConfirmation.style.display = 'none';
             } else {
-                // SHOWS THE EXACT ERROR FROM LARAVEL ON YOUR SCREEN
-                console.error('Server error details:', data);
-                statusDiv.textContent = "⚠️ Error: " + (data.error || "Unknown error") + (data.details?.error?.message ? " — " + data.details.error.message : "");
-                statusDiv.style.color = "#ef4444";
+                throw new Error(data.message || data.error || 'Receipt scanning failed.');
             }
         } catch (error) {
-            console.error('Network Error:', error);
-            statusDiv.textContent = "⚠️ Network error during AI scan.";
-            statusDiv.style.color = "#ef4444";
+            console.error('OCR ERROR:', error);
+            statusDiv.textContent = '⚠️ ' + error.message;
+            statusDiv.style.color = '#ef4444';
+        } finally {
+            scanButton.disabled = false;
+            skipButton.disabled = false;
         }
     });
-});
-</script>
 
+    // 4. SKIP OCR
+    skipButton.addEventListener('click', function() {
+        if (!receiptPhotoPath.value) {
+            alert('Please wait for the receipt upload to finish.');
+            return;
+        }
+        statusDiv.style.display = 'none';
+        ocrConfirmation.style.display = 'none';
+        uploadTitle.textContent = 'Receipt Ready';
+        uploadDescription.textContent = selectedReceipt.name;
+    });
+
+    // 5. ALLOW SELECTING THE SAME IMAGE AGAIN
+    document.querySelectorAll('.receipt-file-input').forEach(input => {
+        input.addEventListener('click', function() {
+            this.value = '';
+        });
+    });
+</script>
 @endsection

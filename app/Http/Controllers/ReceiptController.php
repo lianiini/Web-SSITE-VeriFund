@@ -3,79 +3,144 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use App\Models\Transaction;
 use Symfony\Component\Process\Process;
 
 class ReceiptController extends Controller
 {
-    public function scan(Request $request)
+    // Display Add Expense page
+    public function index()
+    {
+        $balance = Transaction::where('type', 'balance')->sum('amount');
+        $expense = Transaction::where('type', 'expense')->sum('amount');
+
+        $remaining = $balance - $expense;
+
+        return view('add-expense', compact('remaining'));
+    }
+
+    // 1. Upload and store receipt BEFORE OCR
+    public function upload(Request $request)
     {
         $request->validate([
-            'receipt' => 'required|image|mimes:jpg,jpeg,png|max:10240'
+            'receipt' => 'required|image|mimes:jpg,jpeg,png|max:5120'
         ]);
 
-        $image = $request->file('receipt');
+        try {
+            $image = $request->file('receipt');
+
+            // Store image in storage/app/public/receipts
+            $path = $image->store('receipts', 'public');
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Receipt uploaded successfully.',
+                'path' => $path
+            ]);
+
+        } catch (\Exception $e) {
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Receipt upload failed.',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    // 2. Scan the previously uploaded receipt
+    public function parse(Request $request)
+    {
+        $request->validate([
+            'path' => 'required|string'
+        ]);
+
+        $path = $request->input('path');
+
+        // Only allow files inside the receipts folder
+        if (
+            !str_starts_with($path, 'receipts/') ||
+            str_contains($path, '..') ||
+            !Storage::disk('public')->exists($path)
+        ) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Receipt file not found.'
+            ], 404);
+        }
+
+        $imagePath = Storage::disk('public')->path($path);
 
         $tesseract = 'C:\\Program Files\\Tesseract-OCR\\tesseract.exe';
 
-        // Run Tesseract using PSM 6.
-        $process = new Process([
-            $tesseract,
-            $image->getRealPath(),
-            'stdout',
-            '-l',
-            'eng',
-            '--psm',
-            '6',
-            
-        ]);
+        try {
 
-        $process->setTimeout(60);
-        $process->run();
+            // First OCR scan: Extract receipt text
+            $process = new Process([
+                $tesseract,
+                $imagePath,
+                'stdout',
+                '-l',
+                'eng',
+                '--psm',
+                '6'
+            ]);
 
-        if (!$process->isSuccessful()) {
+            $process->setTimeout(60);
+            $process->run();
+
+            if (!$process->isSuccessful()) {
+                throw new \Exception($process->getErrorOutput());
+            }
+
+            $text = trim($process->getOutput());
+
+            // Second OCR scan: Focus on invoice numbers
+            $invoiceProcess = new Process([
+                $tesseract,
+                $imagePath,
+                'stdout',
+                '-l',
+                'eng',
+                '--psm',
+                '6',
+                '-c',
+                'tessedit_char_whitelist=0123456789SI#'
+            ]);
+
+            $invoiceProcess->setTimeout(60);
+            $invoiceProcess->run();
+
+            $invoiceText = $invoiceProcess->isSuccessful()
+                ? $invoiceProcess->getOutput()
+                : '';
+
+            // Extract receipt information
+            $receiptData = $this->parseReceipt(
+                $text . "\n" . $invoiceText
+            );
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Receipt scanned successfully!',
+                'amount' => $receiptData['total'],
+                'date' => $receiptData['date'],
+                'reference' => $receiptData['invoice_number'],
+                'path' => $path
+            ]);
+
+        } catch (\Exception $e) {
+
             return response()->json([
                 'success' => false,
                 'message' => 'OCR processing failed.',
-                'error' => $process->getErrorOutput()
+                'error' => $e->getMessage()
             ], 500);
         }
-
-        $text = trim($process->getOutput());
-
-        // ==========================================
-        // SECOND OCR SCAN FOR SALES INVOICE
-        // ==========================================
-
-        $invoiceProcess = new Process([
-            $tesseract,
-            $image->getRealPath(),
-            'stdout',
-            '-l',
-            'eng',
-            '--psm',
-            '6',
-            '-c',
-            'tessedit_char_whitelist=0123456789SI#',
-        ]);
-
-        $invoiceProcess->setTimeout(60);
-        $invoiceProcess->run();
-
-        $invoiceText = $invoiceProcess->isSuccessful()
-            ? $invoiceProcess->getOutput()
-            : '';
-
-        // Extract information from the OCR text.
-        $receiptData = $this->parseReceipt($text, $invoiceText);
-
-        return response()->json([
-        'success' => true,
-        'message' => 'Receipt scanned successfully!',
-        'extracted_text' => $text,
-        'receipt_data' => $receiptData
-    ]);
     }
-    
+
+    // 3. Extract receipt information
     private function parseReceipt($text)
     {
         // DATE
@@ -86,7 +151,19 @@ class ReceiptController extends Controller
             $text,
             $match
         )) {
-            $date = $match[1];
+            try {
+                $format = str_contains($match[1], '-')
+                    ? 'm-d-Y'
+                    : 'm/d/Y';
+
+                $date = \Carbon\Carbon::createFromFormat(
+                    $format,
+                    $match[1]
+                )->format('Y-m-d');
+
+            } catch (\Exception $e) {
+                $date = null;
+            }
         }
 
         // SALES INVOICE NUMBER
@@ -112,7 +189,7 @@ class ReceiptController extends Controller
                 $line,
                 $match
             )) {
-                $total = (float) str_replace(',', '', $match[1]);
+                $total = $this->normalizeAmount($match[1]);
                 break;
             }
         }
@@ -123,17 +200,14 @@ class ReceiptController extends Controller
             'total' => $total
         ];
     }
-    // Convert OCR amounts into PHP numbers.
-    
+
+    // 4. Normalize OCR amounts
     private function normalizeAmount($amount)
     {
-        // Remove spaces.
         $amount = preg_replace('/\s+/', '', $amount);
 
-        // Remove thousands separators.
         $amount = str_replace(',', '', $amount);
 
-        // Keep only the first two decimal digits.
         if (preg_match('/^(\d+)\.(\d{2})\d*$/', $amount, $match)) {
             $amount = $match[1] . '.' . $match[2];
         }
@@ -144,5 +218,4 @@ class ReceiptController extends Controller
 
         return (float) $amount;
     }
-
 }
