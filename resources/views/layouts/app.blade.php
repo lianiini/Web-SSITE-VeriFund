@@ -52,7 +52,7 @@
                         <i class="fi fi-sr-file-invoice-dollar"></i>
                     </span>
                 </a>
-                <a href="#" class="sidebar-icon}" title="Profile">
+                <a href="{{ route('profile') }}" class="sidebar-icon}" title="Profile">
                     <span class="sidebar-symbol">
                         <i class="fi fi-sr-user"></i>
                     </span>

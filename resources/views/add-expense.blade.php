@@ -10,30 +10,37 @@
         <a href="{{ route('dashboard') }}" class="btn btn-light">Back</a>
     </div>
 </div>
+
 <div class="form-layout">
     <div style="display: flex; flex-direction:column; gap: 20px">
         <div class="form-section-title">
             Expense Information
         </div>
         <div class="card form-card">
-            <form action="{{ route('expenses.store') }}" method="POST" enctype="multipart/form-data">
+            <form id="expenseForm" action="{{ route('expenses.store') }}" method="POST" enctype="multipart/form-data" novalidate>
                 @csrf
-
-                <input type="hidden" name="receipt_photo" id="receiptPhotoPath">
-
                 <div class="form-section">
                     <div class="form-grid">
                         <div class="form-group full">
                             <label class="form-label">Expense Title</label>
                             <input type="text" name="title" id="expenseTitle" class="form-control" placeholder="What was this expense for?" required>
+                            @error('title')
+                                <span class="error-text">{{ $message }}</span>
+                            @enderror
                         </div>
                         <div class="form-group">
                             <label class="form-label">Amount</label>
                             <input type="number" name="amount" step="0.01" class="form-control" placeholder="0.00" id="expenseAmount" required>
+                            @error('amount')
+                                <span class="text-red-500 text-xs">{{ $message }}</span>
+                            @enderror
                         </div>
                         <div class="form-group">
                             <label class="form-label">Date</label>
                             <input type="date" name="date" id="expenseDate" class="form-control" value="{{ date('Y-m-d') }}" required>
+                            @error('date')
+                                <span class="text-red-500 text-xs">{{ $message }}</span>
+                            @enderror
                         </div>
                         <div class="form-group">
                             <label class="form-label">Expense Category</label>
@@ -41,12 +48,13 @@
                                 <option value="">Select category</option>
                                 <option>Events</option>
                                 <option>Supplies</option>
-                                <option>Equipment</option>
                                 <option>Transportation</option>
-                                <option>Print</option>
                                 <option>Food</option>
                                 <option>Others</option>
                             </select>
+                            @error('category')
+                                <span class="text-red-500 text-xs">{{ $message }}</span>
+                            @enderror
                         </div>
                     </div>
                 </div>
@@ -59,10 +67,17 @@
                     <div class="form-group">
                         <label class="form-label">Receipt / Transaction Number</label>
                         <input type="text" id="reference" name="reference_number" class="form-control" placeholder="Enter reference number">
+                        @error('reference_number')
+                            <span class="text-red-500 text-xs">{{ $message }}</span>
+                        @enderror
                     </div>
                     <div class="form-group">
                         <label class="form-label" style="margin-top: 10px">Receipt Photo</label>
                     </div>
+                    <input type="hidden" name="receipt_photo" id="receiptPhotoPath">
+                    @error('receipt_photo')
+                        <span class="error-text">{{ $message }}</span>
+                    @enderror
                     <div class="receipt-upload">
                         <img id="receiptPreview" class="upload-preview" alt="Receipt preview">
                         <div class="receipt-icon" id="receiptIcon">
@@ -101,6 +116,9 @@
                     <div class="form-group">
                         <label class="form-label">Notes</label>
                         <textarea class="form-control" name="notes" placeholder="Add additional notes about this expense..."></textarea>
+                        @error('notes')
+                            <span class="text-red-500 text-xs">{{ $message }}</span>
+                        @enderror
                     </div>
                 </div>
         </div>
@@ -337,6 +355,53 @@
         input.addEventListener('click', function() {
             this.value = '';
         });
+    });
+
+    // INLINE VALIDATION BEFORE SUBMIT
+    const expenseForm = document.getElementById('expenseForm');
+
+    function clearFieldError(field) {
+        const next = field.nextElementSibling;
+        if (next && next.classList.contains('js-error')) next.remove();
+    }
+
+    function showFieldError(field, message) {
+        clearFieldError(field);
+        const span = document.createElement('span');
+        span.className = 'js-error js-error error-text';
+        span.textContent = message;
+        field.insertAdjacentElement('afterend', span);
+    }
+
+    expenseForm.addEventListener('submit', function (e) {
+        let firstInvalid = null;
+
+        expenseForm.querySelectorAll('[required]').forEach(field => {
+            clearFieldError(field);
+            const label = field.closest('.form-group')?.querySelector('.form-label')?.textContent.trim().toLowerCase() || 'this';
+            let message = null;
+
+            if (!field.value.trim()) {
+                message = `The ${label} field is required.`;
+            } else if (field.name === 'amount' && parseFloat(field.value) < 0.01) {
+                message = 'The amount field must be at least 0.01.';
+            }
+
+            if (message) {
+                showFieldError(field, message);
+                if (!firstInvalid) firstInvalid = field;
+            }
+        });
+
+        if (firstInvalid) {
+            e.preventDefault();          // stop the submit
+            firstInvalid.focus();
+        }
+    });
+
+    // Remove a field's error as soon as the user fixes it
+    expenseForm.querySelectorAll('[required]').forEach(field => {
+        ['input', 'change'].forEach(evt => field.addEventListener(evt, () => clearFieldError(field)));
     });
 </script>
 @endsection

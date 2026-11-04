@@ -1,23 +1,24 @@
 <?php
 use App\Http\Controllers\Auth\MicrosoftAuthController;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 use App\Http\Controllers\Auth\SocialController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\BalanceController;
 use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\ProfileController;
+
 
 // Admin Approval Routes
 Route::get('/admin/pending-officers', [AdminController::class, 'index'])->name('admin.pending');
 Route::patch('/admin/officers/{id}/approve', [AdminController::class, 'approve'])->name('admin.approve');
 Route::patch('/admin/officers/{id}/reject', [AdminController::class, 'reject'])->name('admin.reject');
 Route::patch('/admin/officers/{id}/position', [AdminController::class, 'updatePosition'])->name('admin.position.update');
-
-// temporary for testing ocr
-Route::view('/receipt/ocr-test', 'receipt-ocr-test');
 
 // expense routes
 Route::post('/add-expense/parse', [ReceiptController::class, 'parse'])->name('receipt.parse');
@@ -54,7 +55,17 @@ Route::post('/login', function (Request $request) {
 // main routes
 Route::get('/', function () {return view('auth.login');})->name('login');
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-Route::get('/records', function () {return view('records');})->name('records');
+Route::get('/records', [TransactionController::class, 'index'])->name('records');
 Route::get('/add-balance', [BalanceController::class, 'index'])->name('add-balance');
 Route::get('/add-expense', [ReceiptController::class, 'index'])->name('add-expense');
 Route::get('/profile', function () {return view('profile');})->name('profile');
+Route::middleware(['auth'])->group(function () {
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
+});
+
+Route::get('/dbtest', function () {
+    DB::select('select 1'); // warm up the connection
+    $s = microtime(true);
+    DB::select('select 1');
+    return round((microtime(true) - $s) * 1000) . ' ms';
+});

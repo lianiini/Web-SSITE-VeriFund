@@ -17,34 +17,34 @@
             Payment Information
         </div>
         <div class="card form-card">
-            <form action="{{ route('transactions.store') }}" method="POST">
+            <form id="expenseForm" action="{{ route('transactions.store') }}" method="POST" novalidate>
                 @csrf
                 <div class="form-section">
                     <div class="form-grid">
                         <div class="form-group full">
                             <label class="form-label">Balance Title</label>
-                            <input type="text" class="form-control" name="title" placeholder="What was this expense for?">
+                            <input type="text" class="form-control" name="title" placeholder="What was this expense for?" required>
                             @error('title')
                                 <span class="text-red-500 text-xs">{{ $message }}</span>
                             @enderror
                         </div>
                         <div class="form-group">
                             <label class="form-label">Amount</label>
-                            <input type="number" step="0.01" name="amount" class="form-control" id="amount" placeholder="Enter Amount">
+                            <input type="number" step="0.01" name="amount" class="form-control" id="amount" placeholder="Enter Amount" required>
                             @error('amount')
                                 <span class="text-red-500 text-xs">{{ $message }}</span>
                             @enderror
                         </div>
                         <div class="form-group">
                             <label class="form-label">Date</label>
-                            <input type="date" name="transaction_date" class="form-control" value="{{ date('Y-m-d') }}">
+                            <input type="date" name="transaction_date" class="form-control" value="{{ date('Y-m-d') }}" required>
                             @error('transaction_date')
                                 <span class="text-red-500 text-xs">{{ $message }}</span>
                             @enderror
                         </div>
                         <div class="form-group">
                             <label class="form-label">Payment Type</label>
-                            <select class="form-control" name="category">
+                            <select class="form-control" name="category" required>
                                 <option value="">Select payment type</option>
                                 <option>Membership Fee</option>
                                 <option>Event Profit</option>
@@ -57,7 +57,7 @@
                         </div>
                         <div class="form-group">
                             <label class="form-label">Payment Method</label>
-                            <select class="form-control" name="payment_method">
+                            <select class="form-control" name="payment_method" required>
                                 <option value="">Select payment method</option>
                                 <option>Cash</option>
                                 <option>GCash</option>
@@ -145,6 +145,52 @@
             minimumFractionDigits: 2, 
             maximumFractionDigits: 2 
         });
+    });
+    // INLINE VALIDATION BEFORE SUBMIT
+    const expenseForm = document.getElementById('expenseForm');
+
+    function clearFieldError(field) {
+        const next = field.nextElementSibling;
+        if (next && next.classList.contains('js-error')) next.remove();
+    }
+
+    function showFieldError(field, message) {
+        clearFieldError(field);
+        const span = document.createElement('span');
+        span.className = 'js-error js-error error-text';
+        span.textContent = message;
+        field.insertAdjacentElement('afterend', span);
+    }
+
+    expenseForm.addEventListener('submit', function (e) {
+        let firstInvalid = null;
+
+        expenseForm.querySelectorAll('[required]').forEach(field => {
+            clearFieldError(field);
+            const label = field.closest('.form-group')?.querySelector('.form-label')?.textContent.trim().toLowerCase() || 'this';
+            let message = null;
+
+            if (!field.value.trim()) {
+                message = `The ${label} field is required.`;
+            } else if (field.name === 'amount' && parseFloat(field.value) < 0.01) {
+                message = 'The amount field must be at least 0.01.';
+            }
+
+            if (message) {
+                showFieldError(field, message);
+                if (!firstInvalid) firstInvalid = field;
+            }
+        });
+
+        if (firstInvalid) {
+            e.preventDefault();          // stop the submit
+            firstInvalid.focus();
+        }
+    });
+
+    // Remove a field's error as soon as the user fixes it
+    expenseForm.querySelectorAll('[required]').forEach(field => {
+        ['input', 'change'].forEach(evt => field.addEventListener(evt, () => clearFieldError(field)));
     });
 </script>
 @endsection

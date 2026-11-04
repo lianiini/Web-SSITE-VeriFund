@@ -1,737 +1,128 @@
-@extends('layouts.app')
-
-@section('title', 'Records | VeriFund')
-
-@section('content')
-
-
-<div class="page-heading">
+    @extends('layouts.app')
+    @section('title', 'Records | VeriFund')
+    @section('content')
+    <div class="page-heading">
+        <div>
+            <h1>Transaction Records</h1>
+            <p>View and manage all recorded financial transactions.</p>
+        </div>
+    </div>
+    <div class="records-toolbar">
+        <div class="search-box">
+            <span class="search-icon">⌕</span>
+            <input type="text" id="searchInput" placeholder="Search transactions...">
+        </div>
+        <div class="filter-buttons">
+            <button type="button" class="btn btn-secondary active" data-filter="all">All</button>
+            <button type="button" class="btn btn-secondary" data-filter="income">Income</button>
+            <button type="button" class="btn btn-secondary" data-filter="expense">Expenses</button>
+        </div>
+    </div>
 
     <div>
+        <div class="transaction-list" id="transaction-list">
+            @forelse($groupedTransactions as $dateLabel => $transactions)
+                <div class="date-group" data-date="{{ $dateLabel }}">
+                    <h3 class="date-header">{{ $dateLabel }}</h3>
 
-        <h1>
-            Transaction Records
-        </h1>
-
-        <p>
-            View and manage all recorded financial transactions.
-        </p>
-
+                    @foreach($transactions as $tx)
+                        <div class="transaction-card" 
+                            data-type="{{ $tx->type }}" 
+                            data-title="{{ strtolower($tx->title) }}" 
+                            data-category="{{ strtolower($tx->category) }}">
+                            
+                            <div class="transaction-card-container">
+                                <div class="transaction-box">
+                                    <img src="" alt="">
+                                </div>
+                                
+                                <div class="tx-info">
+                                    <div class="first">
+                                        <h3 class="tx-title">{{ $tx->title }}</h3>
+                                        <span class="tx-category">{{ $tx->category }}</span>
+                                    </div>
+                                    <span class="tx-time"><strong>Transaction Date:</strong> {{ \Carbon\Carbon::parse($tx->transaction_date)->format('F j, Y') }}</span>
+                                    <div class="tx-amount {{ strtolower($tx->type) === 'balance' ? 'balance' : 'expense' }}">
+                                        {{ strtolower($tx->type) === 'balance' ? '+ ₱' : '- ₱' }}{{ number_format($tx->amount, 2) }}
+                                    </div>
+                                    <div style="display:flex; justify-content: end; gap:10px;">
+                                        <button class="btn btn-primary">view</button>
+                                        <button class="btn btn-primary">edit</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @empty
+                <p>No transactions found.</p>
+            @endforelse
+        </div>
     </div>
 
-
-    <div class="heading-actions">
-
-
-        <a
-            href="{{ route('add-balance') }}"
-            class="btn btn-primary"
-        >
-            + Add Balance
-        </a>
-
-
-        <a
-            href="{{ route('add-expense') }}"
-            class="btn btn-secondary"
-        >
-            − Add Expense
-        </a>
-
-
     </div>
-
-</div>
-
-
-
-<div class="records-toolbar">
-
-
-    <div class="search-box">
-
-        <span class="search-icon">
-            ⌕
-        </span>
-
-
-        <input
-            type="text"
-            id="searchInput"
-            placeholder="Search transactions..."
-        >
-
-    </div>
-
-
-
-    <div class="filter-buttons">
-
-
-        <button
-            type="button"
-            class="filter-btn active"
-            data-filter="all"
-        >
-            All
-        </button>
-
-
-        <button
-            type="button"
-            class="filter-btn"
-            data-filter="income"
-        >
-            Income
-        </button>
-
-
-        <button
-            type="button"
-            class="filter-btn"
-            data-filter="expense"
-        >
-            Expenses
-        </button>
-
-
-    </div>
-
-
-</div>
-
-
-
-<div class="card table-card">
-
-
-    <div class="table-wrapper">
-
-
-        <table
-            class="transactions-table"
-            id="recordsTable"
-        >
-
-
-            <thead>
-
-                <tr>
-
-                    <th>
-                        Transaction
-                    </th>
-
-                    <th>
-                        Date
-                    </th>
-
-                    <th>
-                        Category
-                    </th>
-
-                    <th>
-                        Payment Method
-                    </th>
-
-                    <th>
-                        Type
-                    </th>
-
-                    <th>
-                        Amount
-                    </th>
-
-                </tr>
-
-            </thead>
-
-
-
-            <tbody>
-
-
-
-                <tr
-                    data-type="income"
-                    data-search="membership payment john dela cruz membership cash income"
-                >
-
-                    <td>
-
-                        <div class="transaction-description">
-
-
-                            <div class="transaction-icon income">
-                                +
-                            </div>
-
-
-                            <div class="transaction-name">
-
-                                <strong>
-                                    Membership Payment
-                                </strong>
-
-                                <span>
-                                    John Dela Cruz
-                                </span>
-
-                            </div>
-
-
-                        </div>
-
-                    </td>
-
-
-                    <td>
-                        September 20, 2025
-                    </td>
-
-
-                    <td>
-
-                        <span class="category-badge">
-                            Membership
-                        </span>
-
-                    </td>
-
-
-                    <td>
-                        Cash
-                    </td>
-
-
-                    <td class="type-income">
-                        Income
-                    </td>
-
-
-                    <td class="amount-income">
-                        +₱2,000.00
-                    </td>
-
-
-                </tr>
-
-
-
-                <tr
-                    data-type="expense"
-                    data-search="event supplies office event supplies cash expense"
-                >
-
-                    <td>
-
-                        <div class="transaction-description">
-
-
-                            <div class="transaction-icon expense">
-                                −
-                            </div>
-
-
-                            <div class="transaction-name">
-
-                                <strong>
-                                    Event Supplies
-                                </strong>
-
-                                <span>
-                                    Organization event
-                                </span>
-
-                            </div>
-
-
-                        </div>
-
-                    </td>
-
-
-                    <td>
-                        September 20, 2025
-                    </td>
-
-
-                    <td>
-
-                        <span class="category-badge">
-                            Supplies
-                        </span>
-
-                    </td>
-
-
-                    <td>
-                        Cash
-                    </td>
-
-
-                    <td class="type-expense">
-                        Expense
-                    </td>
-
-
-                    <td class="amount-expense">
-                        -₱850.00
-                    </td>
-
-
-                </tr>
-
-
-
-
-                <tr
-                    data-type="income"
-                    data-search="student payment maria santos membership gcash income"
-                >
-
-                    <td>
-
-                        <div class="transaction-description">
-
-
-                            <div class="transaction-icon income">
-                                +
-                            </div>
-
-
-                            <div class="transaction-name">
-
-                                <strong>
-                                    Student Payment
-                                </strong>
-
-                                <span>
-                                    Maria Santos
-                                </span>
-
-                            </div>
-
-
-                        </div>
-
-                    </td>
-
-
-                    <td>
-                        September 19, 2025
-                    </td>
-
-
-                    <td>
-
-                        <span class="category-badge">
-                            Membership
-                        </span>
-
-                    </td>
-
-
-                    <td>
-                        GCash
-                    </td>
-
-
-                    <td class="type-income">
-                        Income
-                    </td>
-
-
-                    <td class="amount-income">
-                        +₱1,500.00
-                    </td>
-
-
-                </tr>
-
-
-
-
-                <tr
-                    data-type="expense"
-                    data-search="food refreshments meeting food cash expense"
-                >
-
-                    <td>
-
-                        <div class="transaction-description">
-
-
-                            <div class="transaction-icon expense">
-                                −
-                            </div>
-
-
-                            <div class="transaction-name">
-
-                                <strong>
-                                    Food & Refreshments
-                                </strong>
-
-                                <span>
-                                    General meeting
-                                </span>
-
-                            </div>
-
-
-                        </div>
-
-                    </td>
-
-
-                    <td>
-                        September 19, 2025
-                    </td>
-
-
-                    <td>
-
-                        <span class="category-badge">
-                            Food
-                        </span>
-
-                    </td>
-
-
-                    <td>
-                        Cash
-                    </td>
-
-
-                    <td class="type-expense">
-                        Expense
-                    </td>
-
-
-                    <td class="amount-expense">
-                        -₱620.00
-                    </td>
-
-
-                </tr>
-
-
-                <tr
-                    data-type="income"
-                    data-search="registration payment carlo reyes registration bank transfer income"
-                >
-
-                    <td>
-
-                        <div class="transaction-description">
-
-
-                            <div class="transaction-icon income">
-                                +
-                            </div>
-
-
-                            <div class="transaction-name">
-
-                                <strong>
-                                    Registration Payment
-                                </strong>
-
-                                <span>
-                                    Carlo Reyes
-                                </span>
-
-                            </div>
-
-
-                        </div>
-
-                    </td>
-
-
-                    <td>
-                        September 18, 2025
-                    </td>
-
-
-                    <td>
-
-                        <span class="category-badge">
-                            Registration
-                        </span>
-
-                    </td>
-
-
-                    <td>
-                        Bank Transfer
-                    </td>
-
-
-                    <td class="type-income">
-                        Income
-                    </td>
-
-
-                    <td class="amount-income">
-                        +₱2,500.00
-                    </td>
-
-
-                </tr>
-
-
-                <tr
-                    data-type="expense"
-                    data-search="transportation delivery fare transportation cash expense"
-                >
-
-                    <td>
-
-                        <div class="transaction-description">
-
-
-                            <div class="transaction-icon expense">
-                                −
-                            </div>
-
-
-                            <div class="transaction-name">
-
-                                <strong>
-                                    Transportation
-                                </strong>
-
-                                <span>
-                                    Delivery and travel
-                                </span>
-
-                            </div>
-
-
-                        </div>
-
-                    </td>
-
-
-                    <td>
-                        September 18, 2025
-                    </td>
-
-
-                    <td>
-
-                        <span class="category-badge">
-                            Transportation
-                        </span>
-
-                    </td>
-
-
-                    <td>
-                        Cash
-                    </td>
-
-
-                    <td class="type-expense">
-                        Expense
-                    </td>
-
-
-                    <td class="amount-expense">
-                        -₱450.00
-                    </td>
-
-
-                </tr>
-
-
-
-                <tr
-                    data-type="expense"
-                    data-search="printing materials supplies printing cash expense"
-                >
-
-                    <td>
-
-                        <div class="transaction-description">
-
-
-                            <div class="transaction-icon expense">
-                                −
-                            </div>
-
-
-                            <div class="transaction-name">
-
-                                <strong>
-                                    Printing Materials
-                                </strong>
-
-                                <span>
-                                    Organization documents
-                                </span>
-
-                            </div>
-
-
-                        </div>
-
-                    </td>
-
-
-                    <td>
-                        September 18, 2025
-                    </td>
-
-
-                    <td>
-
-                        <span class="category-badge">
-                            Supplies
-                        </span>
-
-                    </td>
-
-
-                    <td>
-                        Cash
-                    </td>
-
-
-                    <td class="type-expense">
-                        Expense
-                    </td>
-
-
-                    <td class="amount-expense">
-                        -₱350.00
-                    </td>
-
-
-                </tr>
-
-
-            </tbody>
-
-
-        </table>
-
-
-    </div>
-
-
-</div>
-
-
-
 <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const searchInput = document.getElementById('searchInput');
+        const filterBtns = document.querySelectorAll('.btn-secondary');
+        const dateGroups = document.querySelectorAll('.date-group');
 
+        let currentFilter = 'all';
+        let searchQuery = '';
 
-const searchInput =
-    document.getElementById('searchInput');
+        function filterTransactions() {
+            dateGroups.forEach(group => {
+                let visibleCardsCount = 0;
+                const cards = group.querySelectorAll('.transaction-card');
 
+                cards.forEach(card => {
+                    const type = card.getAttribute('data-type');
+                    const title = card.getAttribute('data-title');
+                    const category = card.getAttribute('data-category');
 
-const filterButtons =
-    document.querySelectorAll('.filter-btn');
+                    let matchesFilter = false;
+                    if (currentFilter === 'all') {
+                        matchesFilter = true;
+                    } else if (currentFilter === 'income') {
+                        matchesFilter = (type === 'balance');
+                    } else if (currentFilter === 'expense') {
+                        matchesFilter = (type === 'expense');
+                    }
 
+                    const matchesSearch = title.includes(searchQuery) || category.includes(searchQuery);
 
-const rows =
-    document.querySelectorAll(
-        '#recordsTable tbody tr'
-    );
+                    if (matchesFilter && matchesSearch) {
+                        card.classList.remove('hidden');
+                        visibleCardsCount++;
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
 
-
-let currentFilter =
-    'all';
-
-
-
-function filterRecords() {
-
-    const search =
-        searchInput.value
-            .toLowerCase()
-            .trim();
-
-
-    rows.forEach(function(row) {
-
-
-        const type =
-            row.dataset.type;
-
-
-        const searchableText =
-            row.dataset.search.toLowerCase();
-
-
-        const matchesFilter =
-            currentFilter === 'all' ||
-            type === currentFilter;
-
-
-        const matchesSearch =
-            searchableText.includes(search);
-
-
-        row.style.display =
-            matchesFilter && matchesSearch
-                ? ''
-                : 'none';
-
-
-    });
-
-}
-
-
-
-
-searchInput.addEventListener(
-    'input',
-    filterRecords
-);
-
-filterButtons.forEach(function(button) {
-
-
-    button.addEventListener(
-        'click',
-        function () {
-
-
-            filterButtons.forEach(
-                function(btn) {
-
-                    btn.classList.remove(
-                        'active'
-                    );
-
+                // Automatically hide date headers if all nested cards are filtered out
+                if (visibleCardsCount === 0) {
+                    group.classList.add('hidden');
+                } else {
+                    group.classList.remove('hidden');
                 }
-            );
-
-
-            this.classList.add(
-                'active'
-            );
-
-
-            currentFilter =
-                this.dataset.filter;
-
-
-            filterRecords();
-
-
+            });
         }
-    );
 
+        // Live search event listener
+        searchInput.addEventListener('input', function (e) {
+            searchQuery = e.target.value.toLowerCase().trim();
+            filterTransactions();
+        });
 
-});
-
+        // Filter button click event listeners
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', function () {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentFilter = this.getAttribute('data-filter');
+                filterTransactions();
+            });
+        });
+    });
 </script>
-
-
 @endsection

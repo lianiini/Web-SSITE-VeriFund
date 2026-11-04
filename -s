@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSITE Log In | VeriFund</title>
+
+    <!-- pixelify sans and space mono fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="http://localhost:8000/css/verifund.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Space Mono', monospace;
+            background-color: var(--beige);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div class="circle" style="width: 180px; background: var(--mediumblue); top: 20px; left: 50px;"></div>
+    <div class="circle" style="width: 80px; background: var(--paleblue); top: 190px; left: 170px;"></div>
+    <div class="circle" style="width: 90px; background: var(--paleblue); top: 150px; right: 170px;"></div>
+    <div class="circle" style="width: 150px; background: var(--mediumblue); top: 280px; right: -40px;"></div>
+    <div class="circle" style="width: 70px; background: var(--paleblue); top: 400px; right: -20px;"></div>
+    <div class="circle" style="width: 130px; background: var(--mediumblue); bottom: 80px; left: -10px;"></div>
+    <div class="circle" style="width: 70px; background: var(--paleblue); bottom: 47px; left: -15px;"></div>
+    <div class="circle" style="width: 70px; background: var(--mediumblue); bottom: 47px; right: 45px;"></div>
+    <div class="verifund-design"></div>
+<div class="dark-curve"></div>
+<div class="card-container">
+    <div class="card-header">
+        <div class="brand-titles">
+            <span class="title-ssite2">SSITE</span>
+        </div>
+
+        <!-- logos wrapper -->
+        <div class="logos-wrapper">
+            <img src="http://localhost:8000/images/MCC.png" alt="MCC" class="logo-img">
+            <img src="http://localhost:8000/images/ICS.png" alt="ICS" class="logo-img">
+            <img src="http://localhost:8000/images/SSITE.png" alt="SSITE" class="logo-img">
+        </div>
+        
+        <div class="brand-titles">
+            <span class="title-verifund2">VeriFund</span>
+        </div>
+    </div>
+
+    
+    
+    <form action="http://localhost:8000" method="POST" class="w-100">
+        <input type="hidden" name="_token" value="N4JwMmR7XEwqjfBGOLQzUfOYzpb7xJrv6EZRs2CL" autocomplete="off">        <div class="mb-custom">
+            <label for="email" class="form-label">Email Address:</label>
+            <input type="email" name="email" id="email" class="form-control" placeholder="Enter approved email" value="" required>
+                    </div>
+        <div class="mb-custom">
+            <label for="password" class="form-label">Password:</label>
+            <input type="password" name="password" id="password" class="form-control" placeholder="Enter password" required>
+                    </div>
+        <div class="centered flex-column gap-2">
+            <span class="or-text">-- or --</span>
+            <a href="http://localhost:8000/auth/microsoft" class="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center gap-2 py-2">
+                <!-- Optional Microsoft Icon SVG -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 21 21">
+                    <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
+                    <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>
+                    <rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+                    <rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+                </svg>
+                <span>Sign in with Microsoft</span>
+            </a>
+            <button type="submit" class="button-form">Sign In</button>
+        </div>
+    </form>
+</div>
+</body>
+</html>
