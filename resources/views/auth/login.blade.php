@@ -52,7 +52,6 @@
         <div class="centered flex-column gap-2">
             <span class="or-text">-- or --</span>
             <a href="{{ route('microsoft.login') }}" class="btn btn-outline-dark w-100 d-flex align-items-center justify-content-center gap-2 py-2">
-                <!-- Optional Microsoft Icon SVG -->
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 21 21">
                     <rect x="1" y="1" width="9" height="9" fill="#f25022"/>
                     <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/>

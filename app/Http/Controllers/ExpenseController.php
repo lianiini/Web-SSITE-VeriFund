@@ -39,6 +39,7 @@ class ExpenseController extends Controller
 
         // Save expense to transactions table
         Transaction::create([
+            'user_id' => auth()->id(),
             'type' => 'expense',
             'amount' => $validated['amount'],
             'title' => $validated['title'],

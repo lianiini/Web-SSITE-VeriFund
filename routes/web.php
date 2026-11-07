@@ -13,21 +13,6 @@ use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\ProfileController;
 
-
-// Admin Approval Routes
-Route::get('/admin/pending-officers', [AdminController::class, 'index'])->name('admin.pending');
-Route::patch('/admin/officers/{id}/approve', [AdminController::class, 'approve'])->name('admin.approve');
-Route::patch('/admin/officers/{id}/reject', [AdminController::class, 'reject'])->name('admin.reject');
-Route::patch('/admin/officers/{id}/position', [AdminController::class, 'updatePosition'])->name('admin.position.update');
-
-// expense routes
-Route::post('/add-expense/parse', [ReceiptController::class, 'parse'])->name('receipt.parse');
-Route::post('/add-expense/upload', [ReceiptController::class, 'upload'])->name('receipt.upload');
-Route::post('/add-expense/store', [ExpenseController::class, 'store'])->name('expenses.store');
-
-// balance routes   
-Route::post('/add-balance', [BalanceController::class, 'store'])->name('transactions.store');
-
 // Auth routes
 Route::get('/auth/microsoft/callback', function () {
     // Handle callback later
@@ -36,13 +21,14 @@ Route::get('/auth/microsoft', [MicrosoftAuthController::class, 'redirect'])->nam
 Route::get('/auth/microsoft/callback', [MicrosoftAuthController::class, 'callback']);
 
 // for login
+Route::get('/', function () {return view('auth.login');})->name('login');
+
+// for form inputs
 Route::post('/login', function (Request $request) {
-    // for form inputs
     $credentials = $request->validate([
         'email' => ['required', 'email'],
         'password' => ['required'],
     ]);
-    // using auth
     if (Auth::attempt($credentials)) {
         $request->session()->regenerate();
         return redirect()->intended('/dashboard');
@@ -53,19 +39,41 @@ Route::post('/login', function (Request $request) {
 });
 
 // main routes
-Route::get('/', function () {return view('auth.login');})->name('login');
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-Route::get('/records', [TransactionController::class, 'index'])->name('records');
-Route::get('/add-balance', [BalanceController::class, 'index'])->name('add-balance');
-Route::get('/add-expense', [ReceiptController::class, 'index'])->name('add-expense');
-Route::get('/profile', function () {return view('profile');})->name('profile');
 Route::middleware(['auth'])->group(function () {
-    Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
-});
+    // Admin Approval Routes
+    Route::get('/admin/pending-officers', [AdminController::class, 'index'])->name('admin.pending');
+    Route::patch('/admin/officers/{id}/approve', [AdminController::class, 'approve'])->name('admin.approve');
+    Route::patch('/admin/officers/{id}/reject', [AdminController::class, 'reject'])->name('admin.reject');
+    Route::patch('/admin/officers/{id}/position', [AdminController::class, 'updatePosition'])->name('admin.position.update');
 
-Route::get('/dbtest', function () {
-    DB::select('select 1'); // warm up the connection
-    $s = microtime(true);
-    DB::select('select 1');
-    return round((microtime(true) - $s) * 1000) . ' ms';
+    // expense routes
+    Route::get('/add-expense', [ReceiptController::class, 'index'])->name('add-expense');
+    Route::post('/add-expense/parse', [ReceiptController::class, 'parse'])->name('receipt.parse');
+    Route::post('/add-expense/upload', [ReceiptController::class, 'upload'])->name('receipt.upload');
+    Route::post('/add-expense/store', [ExpenseController::class, 'store'])->name('expenses.store');
+
+    // balance routes
+    Route::post('/add-balance', [BalanceController::class, 'store'])->name('transactions.store');
+    Route::get('/add-balance', [BalanceController::class, 'index'])->name('add-balance');
+
+    // dashboard route
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // records route
+    Route::get('/records', [TransactionController::class, 'index'])->name('records');
+    Route::get('/add-balance', [BalanceController::class, 'index'])->name('add-balance');
+    
+    // profile routes
+    Route::get('/profile', function () {return view('profile');})->name('profile');
+    Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
+
+    // for log out
+    Route::post('/profile', function (Request $request) {
+        Auth::logout();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/');   
+    })->name('logout');
 });

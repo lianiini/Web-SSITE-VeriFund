@@ -28,6 +28,7 @@ class BalanceController extends Controller
         ]);
 
         Transaction::create([
+            'user_id' => auth()->id(),
             'type' => 'balance',
             'amount' => $validated['amount'],
             'title' => $validated['title'],

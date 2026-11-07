@@ -30,14 +30,19 @@
             Latest Transactions
         </div>
         <div class="latest-list">
+            @foreach($transactions as $tx)
             <div class="latest-item">
                 <div class="latest-item1">
-                    <strong>Category 1</strong>
-                    <p>-- amount --</p>
+                    <strong>{{ $tx->category }}</strong>
+                    <div class="{{ strtolower($tx->type) === 'balance' ? 'balance' : 'expense' }}">
+                        {{ strtolower($tx->type) === 'balance' ? '+ ₱' : '- ₱' }}{{ number_format($tx->amount, 2) }}
+                    </div>
                 </div>
                 <div class="latest-itembox"></div>
             </div>
+            @endforeach
         </div>
+
     </div>
     <div class="pie-area">
         <div class="pie-chart">

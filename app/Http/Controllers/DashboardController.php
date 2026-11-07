@@ -8,6 +8,7 @@ use App\Models\Transaction;
 class DashboardController extends Controller
 {
     public function index() {
+        $transactions = Transaction::orderBy('created_at', 'desc')->take(5)->get();
         $totalbalance = Transaction::where('type','balance')->sum('amount');
         $categoryData = Transaction::where('type', 'expense')
                             ->get()
@@ -21,6 +22,6 @@ class DashboardController extends Controller
 
         $remaining = $totalbalance - $totalexpense;
 
-        return view('dashboard', compact('totalbalance', 'categoryData', 'labels', 'data', 'remaining'));
+        return view('dashboard', compact('totalbalance', 'categoryData', 'labels', 'data', 'remaining','transactions'));
     }
 }
