@@ -60,8 +60,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // records route
-    Route::get('/records', [TransactionController::class, 'index'])->name('records');
-    Route::get('/add-balance', [BalanceController::class, 'index'])->name('add-balance');
+    Route::get('/records', [TransactionController::class, 'index'])->name('records.index');
+    Route::get('/records/{id}', [TransactionController::class, 'show'])->name('records.show');
     
     // profile routes
     Route::get('/profile', function () {return view('profile');})->name('profile');

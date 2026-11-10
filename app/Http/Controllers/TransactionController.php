@@ -25,6 +25,17 @@ class TransactionController extends Controller
             return $date->format('F d'); // Example: September 18
         });
 
-        return view('records', compact('groupedTransactions','actual_date'));
+        return view('records.index', compact('groupedTransactions','actual_date'));
+    }
+
+    public function show($id)
+    {
+        $item = Transaction::where('id', $id)->first();
+
+        if (!$item) {
+            abort(404);
         }
+
+        return view('records.show', compact('item'));
+    }
 }

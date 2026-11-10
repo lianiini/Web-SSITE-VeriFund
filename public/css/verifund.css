@@ -10,10 +10,31 @@
     --light-gray: #DCE8ED;
     --sidebar-width: 70px;
 }
+::-webkit-scrollbar {
+    width: 10px;
+    height: 8px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--darkblue);
+    border-radius: 10px;
+    border: 2px solid transparent;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: transparent;
+}
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: var(--darkblue) transparent;
+}
+.lock-screen-overflow {
+    overflow: hidden;
 }
 html {
     scroll-behavior: smooth;
@@ -86,11 +107,11 @@ a {
     transition: 0.2s ease;
 }
 .sidebar-icon:hover {
-    background: var(--light-blue);
+    color: var(--mediumblue);
     transform: scale(1.08);
 }
 .sidebar-icon.active {
-    color: var(--lightblue);
+    color: var(--mediumblue);
 }
 .sidebar-symbol {
     font-size: 11px;
@@ -103,7 +124,7 @@ a {
     box-sizing: border-box;
 }
 .topbar {
-    height: 95px;
+    height: 88px;
     padding: 0 35px;
     display: flex;
     align-items: center;
@@ -152,9 +173,10 @@ a {
 }
 .main-content {
     width: 100%;
-    max-width: 90vw;
+    max-width: 91vw;
     margin: 0 8vw;
     padding: 0 35px 40px;
+    
 }
 .page-heading {
     display: flex;
@@ -179,19 +201,30 @@ a {
     gap: 8px;
 }
 .dashboard {
-    width: 100%;              
-    box-sizing: border-box;
-    display: grid;
-    grid-template-columns: 2fr 3fr; /* Exact 40% / 60% proportion */
+    max-width: 100vw;
+    max-height: 100vh;              
+    display: flex;
     gap: 50px;
-    row-gap: 3px !important;
-    align-items: start;
+}
+.split-pane1{
+    overflow-y: auto;
+}
+.left-dash{
+    flex: 0 0 38%;
+    display: flex;
+    flex-direction: column;
+    gap: 45px;
+}
+.right-dash {
+    flex: 1; 
+    display: flex;
+    flex-direction: column;
+    width: 100%;
 }
 .card-title {
     font-size: 1.1rem;
     font-weight: 700;
     color: var(--darkblue);
-    margin: 0;
     font-family: 'Space Mono', monospace
 }
 .section-title {
@@ -206,7 +239,7 @@ a {
     border-radius: 30px;
     border: 4px solid #000000;
     box-shadow: 6px 7px 0 #000000;
-    width: 100%;
+    width: 98%;
     max-width: 800px;
     min-height: 100px;
     box-sizing: border-box;
@@ -219,7 +252,6 @@ a {
     font-size: 3rem;
     font-weight: 700;
     color: var(--darkblue);
-    margin: 0;
     font-family: 'Pixelify Sans', sans-serif;
 }
 .latest-transactions {
@@ -230,14 +262,14 @@ a {
 .latest-list {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(200px, 240px);
-    gap: 50px;
+    grid-auto-columns: minmax(200px, 200px);
+    gap: 10px;
     overflow-x: auto;
     padding-bottom: 15px;
 }
 .latest-item {
     height: 95px;
-    width: 230px;
+    width: 200px;
     padding: 10px;
     display: flex;
     justify-content: space-between;
@@ -259,6 +291,14 @@ a {
     background-color: var(--white);
     border-radius: 10px !important;
     border: 3px solid #000000;
+    display: flex;
+    padding-top: 5px;
+    align-items: center;
+    justify-content: center;
+}
+.latest-itembox .fi {
+    font-size: 30px;   /* Changes the size of the icon */
+    color: var(--darkblue);
 }
 .latest-item strong {
     font-size: 16px;
@@ -266,11 +306,11 @@ a {
     white-space: nowrap;      /* Keeps the text on a single line */
     overflow: hidden;         /* Hides any text that overflows the box */
     text-overflow: ellipsis;  /* Automatically adds the "..." at the end */
-    max-width: 140px;
+    max-width: 100px;
 }
 .pie-area {
     width: 100%;
-    min-height: 200px;
+    height: 200px;
     display: flex;
     align-items: center;
     justify-content: center; 
@@ -284,8 +324,9 @@ a {
     border: 5px solid #000000;
     box-shadow: 6px 7px 0 #000000;
     display: flex;
-    align-items: center;
+    aspect-ratio: 1 / 1;
     justify-content: center;
+    align-items: center;
     text-align: center;
 }
 .pie-chart canvas {
@@ -313,25 +354,23 @@ a {
     border-radius: 30px;
     border: 4px solid #000000;
     box-shadow: 6px 7px 0 #000000;
-    width: 100%;
+    width: 98%;
     max-width: 800px;
     min-height: 100px;
-    box-sizing: border-box;
-    padding: clamp(12px, 4vw, 20px) clamp(12px, 4vw, 20px);
+    padding: clamp(10px, 4vw, 20px) clamp(10px, 4vw, 20px);
     display: flex;
     flex-direction: column;
-    margin-top: 18px;
     justify-content: center;
+    margin-bottom: 12px;
 }
 .total-value {
-    font-size: 2.5rem;
+    font-size: 2.3rem;
     font-weight: 700;
     color: var(--darkblue);
-    margin: 0;
     font-family: 'Pixelify Sans', sans-serif;
 }
 .total-funds:last-child {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 400;
 }
 .btn {
@@ -652,11 +691,19 @@ textarea.form-control {
     height: 100%;
 }
 .transaction-box {
-    width: 50px;
+    width: 60px;
     aspect-ratio: 1;
     background-color: var(--white);
     border: 3px solid #000000;
     border-radius: 12px;
+    display: flex;
+    padding-top: 5px;
+    align-items: center;
+    justify-content: center;
+}
+.transaction-box .fi {
+    font-size: 30px;   /* Changes the size of the icon */
+    color: var(--darkblue);
 }
 .tx-info {
     display: grid;
@@ -698,6 +745,12 @@ textarea.form-control {
     width: 100%;
     gap: 70px;
 }
+.split-container1 {
+    display: flex;
+    height: 80vh;
+    width: 100%;
+    gap: 70px;
+}
 .split-pane {
     overflow-y: auto;
 }
@@ -707,6 +760,19 @@ textarea.form-control {
     flex-direction:column-reverse;
     align-items: center;
     justify-content: baseline;
+}
+.right-pane1 {
+    flex: 0 0 60%;
+    display: flex;
+    flex-direction:column;
+    align-items: center;
+    justify-content: baseline;
+}
+.left-pane1 {
+    flex: 1; 
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
 }
 .right-pane {
     flex: 1; 
@@ -758,8 +824,6 @@ textarea.form-control {
     object-fit: cover;
     display: block;
 }
-
-/* Details Section */
 .profile-details {
     display: flex;
     flex-direction: column;
@@ -794,7 +858,6 @@ textarea.form-control {
     color: var(--text-muted);
     word-break: break-all;
 }
-/* Retro Pastel Neo-Brutalist Card */
 .separation {
     display: grid;
     grid-template-columns: repeat(2, 1fr); /* Creates 2 equal-width columns */
@@ -817,8 +880,6 @@ textarea.form-control {
     text-align: center;
     gap: 14px;
 }
-
-/* Cute Little Status Badge in the Corner */
 .retro-badge {
     position: absolute;
     top: 12px;
@@ -831,15 +892,13 @@ textarea.form-control {
     border-radius: 6px;
     letter-spacing: 0.5px;
 }
-
-/* Framed Avatar Box */
 .retro-avatar-box {
     width: 80px;
     height: 80px;
-    border-radius: 50%; /* Slightly squared-circle for that Y2K software icon feel */
+    border-radius: 50%;
     overflow: hidden;
     border: 3px solid #000000;
-    background-color: var(--beige); /* Baby pink fallback */
+    background-color: var(--beige);
     box-shadow: 3px 3px 0px #000000;
     flex-shrink: 0;
 }
@@ -849,7 +908,6 @@ textarea.form-control {
     object-fit: cover;
     display: block;
 }
-/* Text Section */
 .retro-info {
     display: flex;
     flex-direction: column;
@@ -873,18 +931,206 @@ textarea.form-control {
     width: fit-content;
     margin: 4px auto 0 auto;
 }
-@media (max-width: 900px) {
+.neo-table-wrapper {
+    width: 100%;
+    height: 100%;
+    overflow-x: auto;
+    border: 4px solid #000000;
+    border-radius: 20px;
+    box-shadow: 6px 7px 0 #000000;;
+    background-color: var(--paleblue);
+    
+}
+.neo-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+.neo-table th {
+    background-color: var(--mediumblue);
+    border-bottom: 2px solid #000000;
+    border-right: 2px solid #000000;
+    padding: 10px 18px;
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    color: #000000;
+    text-align: center;
+}
+.neo-table th:last-child {
+    border-right: none;
+}
+.neo-table td {
+    padding: 5px 5px;
+    border-bottom: 2px dashed var(--gray);
+    font-weight: 500;
+    font-size: 10px;
+    color: var(--darkblue);
+    text-align: center;
+}
+.neo-table td:last-child {
+    border-right: none;
+}
+.neo-table tbody tr:hover {
+    background-color: var(--lightblue); /* Soft sage-tinted hover */
+    transition: background-color 0.15s ease;
+}
+.neo-badge {
+    display: inline-block;
+    padding: 4px 15px;
+    background-color: var(--dimblue);
+    color: var(--beige);
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.7rem;
+    text-align: center;
+}
+.neo-btn {
+    display: inline-block;
+    padding: 4px 15px;
+    background-color: var(--beige);
+    border: 2px solid #000000;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 0.8rem;
+    box-shadow: 2px 2px 0 #000000;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--darkblue);
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.neo-btn:hover {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+}
+.printer-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+.printer {
+    width: 95%;
+    height: 50px;
+    background-color: var(--mediumblue);
+    border: 4px solid #000000;
+    box-shadow: 4px 4px 0 #000000;
+    border-radius: 18px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.inner-printer {
+    width: 80%;
+    height: 12px;
+    border-radius: 12px;
+    background-color: var(--gray);
+    border: 2px solid #000000;
+}
+.show-container {
+    width: fit-content;
+    height: fit-content;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    position: relative;
+    top: -25px;
+    filter: drop-shadow(5px 4px 15px var(--gray));
+}
+.show-paper {
+    width: 70%;
+    height: 70vh;
+    background-color: var(--white);
+    padding: 10px 18px 18px 18px;
+    box-shadow: inset 0 15px 15px -6px rgba(0, 0, 0, 0.25);
+}
+.receipt-bottom {
+    height: 10px;
+    background-color: var(--white);
+    width: 70%;
+    margin-top: 0;
+    -webkit-mask: radial-gradient(10px at 50% bottom, #0000 99%, #000 100%) 0 100% / 30px 12px repeat-x;
+    mask: radial-gradient(10px at 50% bottom, #0000 99%, #000 100%) 0 100% / 30px 12px repeat-x;
+}
+.show-photo {
+    flex: 0 0 35%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.show-photo .fi{
+    font-size: 90px; 
+    color: var(--darkblue);
+}
+.r-header{
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    color: var(--darkblue);
+    padding: 0 0 0 20px;
+    font-size: 26px;
+    font-family: 'Pixelify Sans';
+    font-weight: 900;
+}
+.r-header :last-child{
+    font-family: 'Space Mono';
+    font-size: 12px;
+}
+.r-info {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.r-info div{
+    display: flex;
+    justify-content: space-between;
+}
+.last-div{
+    text-align: center;
+    padding: 12px 0 0 0;
+    flex-direction: column;
+    display: flex;
+    font-size: 12px;
+}
+.double-dash {
+    height: 12px;
+    width: 100%;
+    border-top: 2px dashed var(--darkblue);
+    border-bottom: 2px dashed var(--darkblue);
+}
+.single-dash {
+    width: 100%;
+    border-top: 2px dashed var(--darkblue);
+}
+@media (max-width: 1000px) {
     :root {
-        --sidebar-width: 50;
+        --sidebar-width: 40;
+    }
+    .lock-screen-overflow{
+        overflow: scroll;
     }
     .main-content {
         padding: 0 20px 30px;
     }
     .dashboard {
-        grid-template-columns: 1fr;
+        flex-direction: column; /* Stack items vertically */
+        height: auto;           /* Allow height to grow with content */
+        gap: 20px;              /* Reduce spacing for smaller screens */
+    }
+    .split-pane1{
+        overflow-y: unset;
+    }
+    .left-dash {
+        flex: unset;            /* Remove the 38% flex sizing */
+        width: 100%;            /* Make it take full width */
     }
     .pie-area {
         min-height: 200px;
+        aspect-ratio: 1;
     }
     .form-layout {
         grid-template-columns: 1fr;
@@ -898,11 +1144,11 @@ textarea.form-control {
         --sidebar-width: 0;
     }
     .sidebar-nav {
-        padding-top: 80px;
+        padding-top: unset;
     }
     .sidebar-icon {
-        width: 23px;
-        height: 23px;
+        width: unset;
+        height: unset;
     }
     .topbar {
         height: 80px;

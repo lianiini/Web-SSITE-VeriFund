@@ -4,10 +4,8 @@
 @php
     $categoryColors = [
         'Events' => 'rgba(28, 43, 72, 1)',
-        'Supplies' => 'rgb(45, 61, 93)',
-        'Equipment' => 'rgb(58, 81, 127)',
+        'Supplies' => 'rgb(58, 81, 127)',
         'Transportation' => 'rgb(104, 150, 193)',
-        'Print' => 'rgba(142, 177, 209, 1)',
         'Food' => 'rgba(166, 199, 230, 1)',
         'Others' => 'rgba(196, 216, 230, 1)'
     ];
@@ -16,69 +14,123 @@
         return array_search($category, array_keys($categoryColors)) ?? 999;
         });
 @endphp
-<div class="dashboard">
-    <div class="remaining-card">
-        <div class="card-title">
-            Remaining Funds:
-        </div>
-        <div class="remaining-value">
-            ₱ {{ number_format($remaining, 2) }}
-        </div>
-    </div>
-    <div class="latest-transactions">
-        <div class="section-title">
-            Latest Transactions
-        </div>
-        <div class="latest-list">
-            @foreach($transactions as $tx)
-            <div class="latest-item">
-                <div class="latest-item1">
-                    <strong>{{ $tx->category }}</strong>
-                    <div class="{{ strtolower($tx->type) === 'balance' ? 'balance' : 'expense' }}">
-                        {{ strtolower($tx->type) === 'balance' ? '+ ₱' : '- ₱' }}{{ number_format($tx->amount, 2) }}
-                    </div>
-                </div>
-                <div class="latest-itembox"></div>
-            </div>
-            @endforeach
-        </div>
 
-    </div>
-    <div class="pie-area">
-        <div class="pie-chart">
-            @if($categoryData->isEmpty())
-                <p>No expense transactions found.</p>
-            @else
-                <canvas id="PieChart"></canvas>
-            @endif
+<div class="dashboard">
+    <!-- left pane -->
+    <div class="split-pane1 left-dash">
+        <div class="remaining-card">
+            <div class="card-title">
+                Remaining Funds:
+            </div>
+            <div class="remaining-value">
+                ₱ {{ number_format($remaining, 2) }}
+            </div>
         </div>
-        <div class="pie-labels-format" style="flex-direction: column">
-            @foreach($categoryData as $category => $total)
-                <div class="pie-labels-format" style="flex-direction: row">
-                    <div class="pie-labels-block" style="background-color: {{ $categoryColors[$category] ?? '#9CA3AF' }};"></div>
-                    <div class="pie-labels-format" style="flex-direction: column; gap: 3px;">
-                        <span class="pie-labels">{{ $category }}</span>
-                        <small class="text-muted">{{ number_format($total, 2) }}</small>
+        <div class="pie-area">
+            <div class="pie-chart">
+                @if($categoryData->isEmpty())
+                    <p>No expense transactions found.</p>
+                @else
+                    <canvas id="PieChart"></canvas>
+                @endif
+            </div>
+            <div class="pie-labels-format" style="flex-direction: column">
+                @foreach($categoryData as $category => $total)
+                    <div class="pie-labels-format" style="flex-direction: row">
+                        <div class="pie-labels-block" style="background-color: {{ $categoryColors[$category] ?? '#9CA3AF' }};"></div>
+                        <div class="pie-labels-format" style="flex-direction: column; gap: 3px;">
+                            <span class="pie-labels">{{ $category }}</span>
+                            <small class="text-muted">₱ {{ number_format($total, 2) }}</small>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+        <div class="total-funds">
+            <div class="card-title">
+                Total Funds:
+            </div>
+                <span class="total-value">₱ {{ number_format($totalbalance, 2) }}</span>
+                <span>Total Accumulated Inflows</span>
+        </div>
+    </div>
+    <!-- right pane -->
+    <div class="split-pane1 right-pane">
+        <div class="latest-transactions">
+            <div class="section-title">
+                Latest Transactions
+            </div>
+            <div class="latest-list">
+                @foreach($transactions as $tx)
+                <div class="latest-item">
+                    <div class="latest-item1">
+                        <strong>{{ $tx->title }}</strong>
+                        <p style="color: var(--gray);font-size:10px;">{{ $tx->category }}</p>
+                        <div class="{{ strtolower($tx->type) === 'balance' ? 'balance' : 'expense' }}">
+                            {{ strtolower($tx->type) === 'balance' ? '+ ₱' : '- ₱' }}{{ number_format($tx->amount, 2) }}
+                        </div>
+                    </div>
+                    <div class="latest-itembox">
+                        @switch($tx->category)
+                            @case('Food')
+                                <i class="fi fi-sr-hamburger-soda"></i>
+                                @break
+                            @case('Events')
+                                <i class="fi fi-sr-calendar-star"></i>
+                                @break
+                            @case('Supplies')
+                                <i class="fi fi-sr-box-open-full"></i>
+                                @break
+                            @case('Transportation')
+                                <i class="fi fi-sr-bus-alt"></i>
+                                @break
+                            @case('Membership Fee')
+                                <i class="fi fi-sr-coins"></i>
+                                @break
+                            @case('Event Profit')
+                                <i class="fi fi-sr-piggy-bank"></i>
+                                @break
+                            @case('Donation')
+                                <i class="fi fi-sr-hand-holding-heart"></i>
+                                @break
+                            @default
+                                <i class="fi fi-sr-circle-ellipsis"></i>
+                        @endswitch
                     </div>
                 </div>
-            @endforeach
+                @endforeach
+            </div>
         </div>
-    </div>
-    <div>
-        <div class="section-title">
-            <span>Activity Logs</span>
+        <div style="height:47vh;margin: 0 7px 7px 0;">
+            <div class="section-title" style="margin: 10px 0 10px 0;">
+                <span>Activity Logs</span>
+            </div>
+            <div class="neo-table-wrapper">
+                <table class="neo-table">
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Date</th>
+                            <th>Details</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach($logs ?? [] as $log)
+                            <tr>
+                                <td><strong>{{ $log->user->position }}: {{ str($log->user->name)->before(' ') }}</strong></td>
+                                <td><span class="neo-badge">{{ $log->action }}</span></td>
+                                <td><strong>{{ $log->updated_at }}</strong></td>
+                                <td><span>{{ $log->details }}</span></td>
+                                <td><a href="#" class="neo-btn">View</a></td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
-        <div>
-            
-        </div>
-    </div>
-    <div class="total-funds">
-        <div class="card-title">
-            Total Funds:
-        </div>
-            <span class="total-value">₱ {{ number_format($totalbalance, 2) }}</span>
-            <span>Total Accumulated Inflows</span>
-    </div>
+    </div> 
 </div>
 
 <script>
@@ -116,16 +168,11 @@
             id: 'innerBorder',
             afterDraw(chart) {
                 const meta = chart.getDatasetMeta(0);
-
                 if (!meta.data.length) return;
-
                 const arc = meta.data[0];
-
                 const ctx = chart.ctx;
-
                 ctx.save();
                 ctx.beginPath();
-
                 ctx.arc(
                     arc.x,
                     arc.y,
@@ -133,11 +180,9 @@
                     0,
                     Math.PI * 2
                 );
-
                 ctx.lineWidth = 5;
                 ctx.strokeStyle = '#000000';
                 ctx.stroke();
-
                 ctx.restore();
             }
         }]

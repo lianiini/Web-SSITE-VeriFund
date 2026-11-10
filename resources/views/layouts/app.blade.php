@@ -21,7 +21,7 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
-<body>
+<body class="{{ request()->routeIs('dashboard*') ? 'lock-screen-overflow' : '' }}">
     <div class="circle" style="width: 180px; background: var(--mediumblue); top: -50px; left: -30px;"></div>
     <div class="circle" style="width: 50px; background: var(--pale blue); top: 120px; left: 100px;"></div>
     <div class="circle" style="width: 150px; background: var(--mediumblue); top: 280px; right: -40px;"></div>
@@ -37,7 +37,7 @@
                         <i class="fi fi-sr-home"></i>
                     </span>
                 </a>
-                <a href="{{ route('records') }}" class="sidebar-icon {{ request()->routeIs('records') ? 'active' : '' }}" title="Records">
+                <a href="{{ route('records.index') }}" class="sidebar-icon {{ request()->routeIs('records') ? 'active' : '' }}" title="Records">
                     <span class="sidebar-symbol">
                         <i class="fi fi-sr-receipt"></i>
                     </span>

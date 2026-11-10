@@ -12,18 +12,18 @@ class TransactionObserver
     {
         ActivityLog::create([
             'user_id' => Auth::id() ?? $transaction->user_id,
-            'action'  => 'Created Transaction',
-            'details' => 'Added a new balance record (ID #' . $transaction->id . ') amounting to ₱' . ($transaction->amount ?? '0.00'),
+            'action'  => 'create',
+            'details' => 'Added transaction record ID #' . $transaction->id . ' amounting to ₱' . ($transaction->amount ?? '0.00'),
         ]);
     }
 
     public function updated(Transaction $transaction): void
     {
-        $changes = collect($balance->getChanges())->keys()->implode(', ');
+        $changes = collect($transaction->getChanges())->keys()->implode(', ');
 
         ActivityLog::create([
             'user_id' => Auth::id() ?? $transaction->user_id,
-            'action'  => 'Updated Transaction',
+            'action'  => 'update',
             'details' => 'Modified transaction ID #' . $transaction->id . ' (Changed fields: ' . ($changes ?: 'none') . ')',
         ]);
     }
@@ -32,8 +32,8 @@ class TransactionObserver
     {
         ActivityLog::create([
             'user_id' => Auth::id() ?? $transaction->user_id,
-            'action'  => 'Deleted Transaction',
-            'details' => 'Permanently removed transaction record ID #' . $transaction->id,
+            'action'  => 'delete',
+            'details' => 'Removed transaction record ID #' . $transaction->id,
         ]);
     }
 }

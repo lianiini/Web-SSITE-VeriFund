@@ -33,7 +33,31 @@
                             
                             <div class="transaction-card-container">
                                 <div class="transaction-box">
-                                    <img src="" alt="">
+                                    @switch($tx->category)
+                                        @case('Food')
+                                            <i class="fi fi-sr-hamburger-soda"></i>
+                                            @break
+                                        @case('Events')
+                                            <i class="fi fi-sr-calendar-star"></i>
+                                            @break
+                                        @case('Supplies')
+                                            <i class="fi fi-sr-box-open-full"></i>
+                                            @break
+                                        @case('Transportation')
+                                            <i class="fi fi-sr-bus-alt"></i>
+                                            @break
+                                        @case('Membership Fee')
+                                            <i class="fi fi-sr-coins"></i>
+                                            @break
+                                        @case('Event Profit')
+                                            <i class="fi fi-sr-piggy-bank"></i>
+                                            @break
+                                        @case('Donation')
+                                            <i class="fi fi-sr-hand-holding-heart"></i>
+                                            @break
+                                        @default
+                                            <i class="fi fi-sr-circle-ellipsis"></i>
+                                    @endswitch
                                 </div>
                                 
                                 <div class="tx-info">
@@ -46,7 +70,7 @@
                                         {{ strtolower($tx->type) === 'balance' ? '+ ₱' : '- ₱' }}{{ number_format($tx->amount, 2) }}
                                     </div>
                                     <div style="display:flex; justify-content: end; gap:10px;">
-                                        <button class="btn btn-primary">view</button>
+                                        <a href="{{ route('records.show', $tx->id) }}" class="btn btn-primary">view</a>
                                         <button class="btn btn-primary">edit</button>
                                     </div>
                                 </div>
