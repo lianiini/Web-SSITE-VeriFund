@@ -23,7 +23,7 @@
 
 <body class="{{ request()->routeIs('dashboard*') ? 'lock-screen-overflow' : '' }}">
     <div class="circle" style="width: 180px; background: var(--mediumblue); top: -50px; left: -30px;"></div>
-    <div class="circle" style="width: 50px; background: var(--pale blue); top: 120px; left: 100px;"></div>
+    <div class="circle" style="width: 50px; background: var(--paleblue); top: 120px; left: 100px;"></div>
     <div class="circle" style="width: 150px; background: var(--mediumblue); top: 280px; right: -40px;"></div>
     <div class="circle" style="width: 70px; background: var(--paleblue); top: 400px; right: -20px;"></div>
     <div class="circle" style="width: 130px; background: var(--mediumblue); bottom: 80px; left: -10px;"></div>

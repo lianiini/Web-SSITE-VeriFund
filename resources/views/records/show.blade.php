@@ -1,6 +1,10 @@
 @extends('layouts.app')
 @section('title', 'Records | VeriFund')
 @section('content')
+<div class="circle" style="width: 50px; background: var(--paleblue); bottom: 30px; left: 500px;"></div>
+<div class="circle" style="width: 120px; background: var(--mediumblue); bottom: 50px; left: 390px;"></div>
+<div class="circle" style="width: 130px; background: var(--mediumblue); top: 60px; right: 550px;"></div>
+<div class="circle" style="width: 70px; background: var(--paleblue); top: 180px; right: 630px;"></div>
 <div class="split-container1">
     <div class="split-pane right-pane1">
         <div class="printer-container">
@@ -53,7 +57,7 @@
                         </div>
                         <div>
                             <span>Title:</span>
-                            <strong>{{ $item->title }}</strong>
+                            <strong style="text-align:right;">{{ $item->title }}</strong>
                         </div>
                         <div>
                             <span>Category:</span>
@@ -78,7 +82,177 @@
         </div>
     </div>
     <div class="split-pane left-pane1">
-        <img src="{{ asset('storage/' . $item->receipt_photo) }}" alt="broken" class="w-full max-w-md rounded-lg shadow-md">
+        <div class="pr-container">
+            <div class="pr-header">
+                <span>ORIGINAL RECEIPT</span>
+                <span>01 / 01</span>
+            </div>
+            <div class="pr-frame">
+                @if ($item->receipt_photo)
+                    <img src="{{ asset('storage/' . $item->receipt_photo) }}" id="receiptImage" alt="Original receipt">
+                @elseif ($item->type == 'balance')
+                    <div class="no-receipt">
+                        <p>Balance transaction does not have receipts.</p>
+                    </div>
+                @else
+                    <div class="no-receipt">
+                        <p>No receipt photo available.</p>
+                    </div>
+                @endif
+            </div>
+            <div class="receipt-photo-controls">
+                <button type="button" id="zoomOut">−</button>
+                <button type="button" id="zoomIn">+</button>
+                <button type="button" id="resetZoom">↻</button>
+            </div>
+        </div>
     </div>
 </div>
+
+<script>
+
+    const image = document.getElementById('receiptImage');
+    const frame = document.querySelector('.pr-frame');
+
+    const zoomIn = document.getElementById('zoomIn');
+    const zoomOut = document.getElementById('zoomOut');
+    const resetZoom = document.getElementById('resetZoom');
+
+    let scale = 1;
+
+    let positionX = 0;
+    let positionY = 0;
+
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    // Get the original fitted image dimensions
+    function getImageSize() {
+        const frameWidth = frame.clientWidth;
+        const frameHeight = frame.clientHeight;
+
+        const imageRatio = image.naturalWidth / image.naturalHeight;
+        const frameRatio = frameWidth / frameHeight;
+
+        let width;
+        let height;
+
+        if (imageRatio > frameRatio) {
+            width = frameWidth;
+            height = width / imageRatio;
+        } else {
+            height = frameHeight;
+            width = height * imageRatio;
+        }
+
+        return { width, height };
+    }
+
+    // Restrict dragging within the container
+    function limitPosition() {
+        const scaledWidth = image.offsetWidth * scale;
+        const scaledHeight = image.offsetHeight * scale;
+
+        const maxX = Math.max(0, (scaledWidth - frame.clientWidth) / 2);
+        const maxY = Math.max(0, (scaledHeight - frame.clientHeight) / 2);
+
+        positionX = Math.max(-maxX, Math.min(maxX, positionX));
+        positionY = Math.max(-maxY, Math.min(maxY, positionY));
+    }
+
+    // Update image position and zoom
+    function updateImage() {
+        limitPosition();
+
+        image.style.transform =
+            `translate(calc(-50% + ${positionX}px),
+                        calc(-50% + ${positionY}px))
+            scale(${scale})`;
+    }
+
+    function fitImage() {
+        const frameWidth = frame.clientWidth;
+        const frameHeight = frame.clientHeight;
+
+        const imageRatio = image.naturalWidth / image.naturalHeight;
+        const frameRatio = frameWidth / frameHeight;
+
+        let width, height;
+
+        if (imageRatio > frameRatio) {
+            width = frameWidth;
+            height = width / imageRatio;
+        } else {
+            height = frameHeight;
+            width = height * imageRatio;
+        }
+
+        image.style.width = `${width}px`;
+        image.style.height = `${height}px`;
+
+        scale = 1;
+        positionX = 0;
+        positionY = 0;
+
+        updateImage();
+    }
+
+    // Zoom in
+    zoomIn.addEventListener('click', () => {
+        scale = Math.min(scale + 0.25, 3);
+        updateImage();
+    });
+
+    // Zoom out
+    zoomOut.addEventListener('click', () => {
+        scale = Math.max(scale - 0.25, 1);
+        updateImage();
+    });
+
+    // Reset
+    resetZoom.addEventListener('click', () => {
+        scale = 1;
+        positionX = 0;
+        positionY = 0;
+
+        updateImage();
+    });
+
+    // Start dragging (works at any zoom level)
+    frame.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+
+        isDragging = true;
+
+        startX = e.clientX - positionX;
+        startY = e.clientY - positionY;
+
+        frame.setPointerCapture(e.pointerId);
+    });
+
+    // Drag image
+    frame.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+
+        positionX = e.clientX - startX;
+        positionY = e.clientY - startY;
+
+        updateImage();
+    });
+
+    // Stop dragging
+    function stopDragging() {
+        isDragging = false;
+    }
+
+    frame.addEventListener('pointerup', stopDragging);
+    frame.addEventListener('pointercancel', stopDragging);
+
+    // Recalculate when image or container dimensions change
+    image.addEventListener('load', updateImage);
+
+    window.addEventListener('resize', updateImage);
+
+</script>
 @endsection

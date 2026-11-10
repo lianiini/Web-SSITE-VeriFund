@@ -751,6 +751,7 @@ textarea.form-control {
     width: 100%;
     gap: 70px;
 }
+
 .split-pane {
     overflow-y: auto;
 }
@@ -762,7 +763,7 @@ textarea.form-control {
     justify-content: baseline;
 }
 .right-pane1 {
-    flex: 0 0 60%;
+    flex: 0 0 40%;
     display: flex;
     flex-direction:column;
     align-items: center;
@@ -1105,6 +1106,94 @@ textarea.form-control {
 .single-dash {
     width: 100%;
     border-top: 2px dashed var(--darkblue);
+}
+.pr-container {
+    background: var(--paleblue);
+    border-radius: 24px;
+    border: 5px solid #000;
+    padding: 12px;
+    box-shadow: 6px 6px 0 #000;
+    width: 100%;
+    max-width: 470px;
+    max-height: 80vh;
+}
+.pr-header {
+    display: flex;
+    justify-content: space-between;
+    border-radius: 24px;
+    align-items: center;
+    background: var(--darkblue);
+    color: var(--beige);
+    padding: 12px 15px;
+    border: 2px solid #000;
+    font-weight: 700;
+    font-size: 15px;
+}
+.pr-frame {
+    height: 350px;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    border-radius: 20px;
+    border: 3px solid #000;
+    background-color: var(--beige);
+    margin-top: 12px;
+    box-sizing: border-box;
+    cursor: grab;
+    touch-action: none;
+}
+.no-receipt {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--darkblue);
+    font-size: 16px;
+    font-weight: 600;
+    padding: 0 15px 0 15px;
+}
+.pr-frame img{
+    position: absolute;
+    display: block;
+    width: 100%;
+    top: 50%;
+    left: 50%;
+    max-width: none;
+    max-height: none;
+    transform-origin: center center;
+    user-select: none;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+.pr-frame:active {
+    cursor: grabbing;
+}
+.pr-frame img.dragging {
+    transition: none;
+}
+.receipt-photo-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}
+.receipt-photo-controls button {
+    width: 40px;
+    height: 40px;
+    background: var(--darkblue);
+    color: var(--beige);
+    border-radius: 10px;
+    border: 2px solid #000;
+    box-shadow: 3px 3px 0 #000;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.receipt-photo-controls button:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 #000;
 }
 @media (max-width: 1000px) {
     :root {

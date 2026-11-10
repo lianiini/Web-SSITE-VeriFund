@@ -1,6 +1,10 @@
 @extends('layouts.app')
 @section('title', 'Profile | VeriFund')
 @section('content')
+<div class="circle" style="width: 50px; background: var(--paleblue); bottom: 30px; left: 500px;"></div>
+<div class="circle" style="width: 120px; background: var(--mediumblue); bottom: 50px; left: 390px;"></div>
+<div class="circle" style="width: 130px; background: var(--mediumblue); top: 60px; right: 550px;"></div>
+<div class="circle" style="width: 70px; background: var(--paleblue); top: 180px; right: 630px;"></div>
 <span class="profile-name" style="font-weight:600">Currently Logged:</span>
 <div class="split-container">
     <div class="split-pane left-pane">
