@@ -61,7 +61,7 @@
                         </div>
                         <div>
                             <span>Category:</span>
-                            <strong>{{ $item->category }}</strong>
+                            <strong style="text-align:right;">{{ $item->category }}</strong>
                         </div>
                         <div class="single-dash"></div>
                         <div>

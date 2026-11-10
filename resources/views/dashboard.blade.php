@@ -123,7 +123,7 @@
                                 <td><span class="neo-badge">{{ $log->action }}</span></td>
                                 <td><strong>{{ $log->updated_at }}</strong></td>
                                 <td><span>{{ $log->details }}</span></td>
-                                <td><a href="#" class="neo-btn">View</a></td>
+                                <td><a href="{{ route('records.show', $log->transaction_id) }}" class="neo-btn">View</a></td>
                             </tr>
                         @endforeach
                     </tbody>

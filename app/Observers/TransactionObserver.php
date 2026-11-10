@@ -2,38 +2,39 @@
 
 namespace App\Observers;
 
-use Illuminate\Support\Facades\Auth;
 use App\Models\Transaction;
 use App\Models\ActivityLog;
+use Illuminate\Support\Facades\Auth;
 
 class TransactionObserver
 {
     public function created(Transaction $transaction): void
     {
         ActivityLog::create([
-            'user_id' => Auth::id() ?? $transaction->user_id,
-            'action'  => 'create',
-            'details' => 'Added transaction record ID #' . $transaction->id . ' amounting to ₱' . ($transaction->amount ?? '0.00'),
+            'user_id'        => Auth::id() ?? $transaction->user_id,
+            'transaction_id' => $transaction->id,
+            'action'         => 'Created Transaction',
+            'details'        => 'Added a new ' . $transaction->type . ' record amounting to ₱' . number_format($transaction->amount, 2),
         ]);
     }
 
     public function updated(Transaction $transaction): void
     {
-        $changes = collect($transaction->getChanges())->keys()->implode(', ');
-
         ActivityLog::create([
-            'user_id' => Auth::id() ?? $transaction->user_id,
-            'action'  => 'update',
-            'details' => 'Modified transaction ID #' . $transaction->id . ' (Changed fields: ' . ($changes ?: 'none') . ')',
+            'user_id'        => Auth::id() ?? $transaction->user_id,
+            'transaction_id' => $transaction->id,
+            'action'         => 'Updated Transaction',
+            'details'        => 'Modified transaction details for ID #' . $transaction->id,
         ]);
     }
 
     public function deleted(Transaction $transaction): void
     {
         ActivityLog::create([
-            'user_id' => Auth::id() ?? $transaction->user_id,
-            'action'  => 'delete',
-            'details' => 'Removed transaction record ID #' . $transaction->id,
+            'user_id'        => Auth::id() ?? $transaction->user_id,
+            'transaction_id' => null, // Set to null since the transaction was deleted
+            'action'         => 'Deleted Transaction',
+            'details'        => 'Removed transaction ID #' . $transaction->id,
         ]);
     }
 }
