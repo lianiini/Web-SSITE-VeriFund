@@ -13,8 +13,8 @@ class TransactionObserver
         ActivityLog::create([
             'user_id'        => Auth::id() ?? $transaction->user_id,
             'transaction_id' => $transaction->id,
-            'action'         => 'Created Transaction',
-            'details'        => 'Added a new ' . $transaction->type . ' record amounting to ₱' . number_format($transaction->amount, 2),
+            'action'         => 'create',
+            'details'        => 'Added ' . $transaction->type . ' record for ID #' . $transaction->id . ' amounting to ₱' . number_format($transaction->amount, 2),
         ]);
     }
 
@@ -23,8 +23,8 @@ class TransactionObserver
         ActivityLog::create([
             'user_id'        => Auth::id() ?? $transaction->user_id,
             'transaction_id' => $transaction->id,
-            'action'         => 'Updated Transaction',
-            'details'        => 'Modified transaction details for ID #' . $transaction->id,
+            'action'         => 'update',
+            'details'        => 'Modified ' . $transaction->type . ' details for ID #' . $transaction->id,
         ]);
     }
 
@@ -33,7 +33,7 @@ class TransactionObserver
         ActivityLog::create([
             'user_id'        => Auth::id() ?? $transaction->user_id,
             'transaction_id' => null, // Set to null since the transaction was deleted
-            'action'         => 'Deleted Transaction',
+            'action'         => 'delete',
             'details'        => 'Removed transaction ID #' . $transaction->id,
         ]);
     }

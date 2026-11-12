@@ -5,6 +5,7 @@
     --mediumblue: rgba(142, 177, 209, 1);
     --lightblue: rgba(166, 199, 230, 1);
     --paleblue: rgba(196, 216, 230, 1);
+    --red: rgb(129, 23, 23);
     --white: #FFFFFF;
     --gray: #70808A;
     --light-gray: #DCE8ED;
@@ -1175,7 +1176,7 @@ textarea.form-control {
 }
 .receipt-photo-controls {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
     gap: 8px;
     margin-top: 12px;
 }

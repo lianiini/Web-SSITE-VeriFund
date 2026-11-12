@@ -101,9 +101,24 @@
                 @endif
             </div>
             <div class="receipt-photo-controls">
-                <button type="button" id="zoomOut">−</button>
-                <button type="button" id="zoomIn">+</button>
-                <button type="button" id="resetZoom">↻</button>
+                <div>
+                    <form action="{{ route('balances.destroy', $item->id) }}" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    
+                    <button type="submit" 
+                            style="background: var(--red); width:130px;font-size:12px;" 
+                            onclick="return confirm('Are you sure you want to delete this post?');">
+                        Delete Record
+                    </button>
+                </form>
+                </div>
+                <div>
+                    <button type="button" id="zoomOut">−</button>
+                    <button type="button" id="zoomIn">+</button>
+                    <button type="button" id="resetZoom">↻</button>
+                </div>
+                
             </div>
         </div>
     </div>

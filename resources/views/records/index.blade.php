@@ -71,7 +71,7 @@
                                     </div>
                                     <div style="display:flex; justify-content: end; gap:10px;">
                                         <a href="{{ route('records.show', $tx->id) }}" class="btn btn-primary">view</a>
-                                        <button class="btn btn-primary">edit</button>
+                                        <a href="{{ $tx->type === 'expense' ? route('expenses.edit', $tx->id) : route('balances.edit', $tx->id) }}" class="btn btn-primary">edit</a>
                                     </div>
                                 </div>
                             </div>

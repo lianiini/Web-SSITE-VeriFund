@@ -22,7 +22,7 @@
             </div>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button class="btn btn-primary" type="submit" class="btn btn-outline-danger">
+                <button class="btn btn-primary" type="submit" class="btn btn-outline-danger" onclick="return confirm('Are you sure you want to log out?');">
                     Log Out
                 </button>
             </form>

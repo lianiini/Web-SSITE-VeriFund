@@ -3,7 +3,7 @@
 @section('content')
 <div class="page-heading">
     <div>
-        <h1>Add Expense</h1>
+        <h1>{{ isset($transaction) ? 'Edit Expense #' . $transaction->id : 'Add Expense' }}</h1>
         <p>You can use the OCR below to autofill the text fields. Please verify the scanned results before continuing!</p>
     </div>
     <div class="heading-actions">
@@ -17,27 +17,33 @@
             Expense Information
         </div>
         <div class="card form-card">
-            <form id="expenseForm" action="{{ route('expenses.store') }}" method="POST" enctype="multipart/form-data" novalidate>
+            <form id="expenseForm" action="{{ isset($transaction) ? route('expenses.update', $transaction->id) : route('expenses.store') }}" method="POST" enctype="multipart/form-data" novalidate>
                 @csrf
+                @if(isset($transaction))
+                    @method('PUT')
+                @endif
+
+                <input type="hidden" name="type" value="{{ old('type', $transaction->type ?? 'expense') }}">
+
                 <div class="form-section">
                     <div class="form-grid">
                         <div class="form-group full">
                             <label class="form-label">Expense Title</label>
-                            <input type="text" name="title" id="expenseTitle" class="form-control" placeholder="What was this expense for?" required>
+                            <input type="text" value="{{ old('title', $transaction->title ?? '') }}" name="title" id="expenseTitle" class="form-control" placeholder="What was this expense for?" required>
                             @error('title')
                                 <span class="error-text">{{ $message }}</span>
                             @enderror
                         </div>
                         <div class="form-group">
                             <label class="form-label">Amount</label>
-                            <input type="number" name="amount" step="0.01" class="form-control" placeholder="0.00" id="expenseAmount" required>
+                            <input type="number" value="{{ old('amount', $transaction->amount ?? '') }}" name="amount" step="0.01" class="form-control" placeholder="0.00" id="expenseAmount" required>
                             @error('amount')
                                 <span class="text-red-500 text-xs">{{ $message }}</span>
                             @enderror
                         </div>
                         <div class="form-group">
                             <label class="form-label">Date</label>
-                            <input type="date" name="date" id="expenseDate" class="form-control" value="{{ date('Y-m-d') }}" required>
+                            <input type="date" value="{{ old('transaction_date', isset($transaction) ? \Carbon\Carbon::parse($transaction->transaction_date)->format('Y-m-d') : date('Y-m-d')) }}" name="date" id="expenseDate" class="form-control" value="{{ date('Y-m-d') }}" required>
                             @error('date')
                                 <span class="text-red-500 text-xs">{{ $message }}</span>
                             @enderror
@@ -46,11 +52,11 @@
                             <label class="form-label">Expense Category</label>
                             <select name="category" id="expenseCategory" class="form-control" required>
                                 <option value="">Select category</option>
-                                <option>Events</option>
-                                <option>Supplies</option>
-                                <option>Transportation</option>
-                                <option>Food</option>
-                                <option>Others</option>
+                                <option value="Events" @selected(old('category', $transaction->category ?? '') === 'Events')>Events</option>
+                                <option value="Supplies" @selected(old('category', $transaction->category ?? '') === 'Supplies')>Supplies</option>
+                                <option value="Transportation" @selected(old('category', $transaction->category ?? '') === 'Transportation')>Transportation</option>
+                                <option value="Food" @selected(old('category', $transaction->category ?? '') === 'Food')>Food</option>
+                                <option value="Others" @selected(old('category', $transaction->category ?? '') === 'Others')>Others</option>
                             </select>
                             @error('category')
                                 <span class="text-red-500 text-xs">{{ $message }}</span>
@@ -66,7 +72,7 @@
                 <div class="form-section">
                     <div class="form-group">
                         <label class="form-label">Receipt / Transaction Number</label>
-                        <input type="text" id="reference" name="reference_number" class="form-control" placeholder="Enter reference number">
+                        <input type="text" value="{{ old('reference_number', $transaction->receipt_number ?? '') }}" id="reference" name="reference_number" class="form-control" placeholder="Enter reference number">
                         @error('reference_number')
                             <span class="text-red-500 text-xs">{{ $message }}</span>
                         @enderror
@@ -74,12 +80,21 @@
                     <div class="form-group">
                         <label class="form-label" style="margin-top: 10px">Receipt Photo</label>
                     </div>
-                    <input type="hidden" name="receipt_photo" id="receiptPhotoPath">
+
+                    @php
+                        $currentReceipt = old('receipt_photo', $transaction->receipt_photo ?? null);
+                    @endphp
+
+                    <input type="hidden" value="{{ $currentReceipt }}" name="receipt_photo" id="receiptPhotoPath">
                     @error('receipt_photo')
                         <span class="error-text">{{ $message }}</span>
                     @enderror
+
                     <div class="receipt-upload">
-                        <img id="receiptPreview" class="upload-preview" alt="Receipt preview">
+                        <img id="receiptPreview" 
+                            src="{{ $currentReceipt ? asset('storage/' . $currentReceipt) : '' }}" 
+                            style="{{ $currentReceipt ? 'display: block;' : 'display: none;' }}" 
+                            class="upload-preview" alt="Receipt preview">
                         <div class="receipt-icon" id="receiptIcon">
                             ▧
                         </div>
@@ -115,7 +130,7 @@
                 <div class="form-section">
                     <div class="form-group">
                         <label class="form-label">Notes</label>
-                        <textarea class="form-control" name="notes" placeholder="Add additional notes about this expense..."></textarea>
+                        <textarea class="form-control" name="notes" placeholder="Add additional notes about this expense...">{{ old('notes', $transaction->notes ?? '') }}</textarea>
                         @error('notes')
                             <span class="text-red-500 text-xs">{{ $message }}</span>
                         @enderror
@@ -124,7 +139,7 @@
         </div>
                 <div class="form-actions">
                     <a href="{{ route('dashboard') }}" class="btn btn-light">Cancel</a>
-                    <button type="submit" class="btn btn-primary">Submit Expense</button>
+                    <button type="submit" class="btn btn-primary">{{ isset($transaction) ? 'Update Expense' : 'Submit Expense' }}</button>
                 </div>
             </form>
     </div>
@@ -394,12 +409,11 @@
         });
 
         if (firstInvalid) {
-            e.preventDefault();          // stop the submit
+            e.preventDefault();
             firstInvalid.focus();
         }
     });
 
-    // Remove a field's error as soon as the user fixes it
     expenseForm.querySelectorAll('[required]').forEach(field => {
         ['input', 'change'].forEach(evt => field.addEventListener(evt, () => clearFieldError(field)));
     });

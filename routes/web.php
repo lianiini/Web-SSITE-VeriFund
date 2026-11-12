@@ -21,7 +21,7 @@ Route::get('/auth/microsoft', [MicrosoftAuthController::class, 'redirect'])->nam
 Route::get('/auth/microsoft/callback', [MicrosoftAuthController::class, 'callback']);
 
 // for login
-Route::get('/', function () {return view('auth.login');})->name('login');
+Route::get('/', function () {return view('auth.login');});
 
 // for form inputs
 Route::post('/login', function (Request $request) {
@@ -29,14 +29,24 @@ Route::post('/login', function (Request $request) {
         'email' => ['required', 'email'],
         'password' => ['required'],
     ]);
-    if (Auth::attempt($credentials)) {
-        $request->session()->regenerate();
-        return redirect()->intended('/dashboard');
+
+    // 1. Attempt to log the user in using database credentials
+    if (!Auth::attempt($credentials)) {
+        return back()->withErrors([
+            'email' => 'The provided credentials do not match our records.',
+        ])->onlyInput('email');
     }
-    return back()->withErrors([
-        'email' => 'The provided credentials do not match our records.',
-    ])->onlyInput('email');
-});
+
+    $request->session()->regenerate();
+
+    $user = Auth::user();
+    if ($user->email === 'admin@ssite.edu.ph') {
+        return redirect()->route('admin.pending'); // Replace with your desired admin route name
+    }
+
+    // 3. All other regular accounts go to the dashboard
+    return redirect()->route('dashboard');
+})->name('login');
 
 // main routes
 Route::middleware(['auth'])->group(function () {
@@ -51,10 +61,17 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/add-expense/parse', [ReceiptController::class, 'parse'])->name('receipt.parse');
     Route::post('/add-expense/upload', [ReceiptController::class, 'upload'])->name('receipt.upload');
     Route::post('/add-expense/store', [ExpenseController::class, 'store'])->name('expenses.store');
+    Route::get('/add-expense/{id}/edit', [ExpenseController::class, 'edit'])->name('expenses.edit');
+    Route::put('/add-expense/{id}', [ExpenseController::class, 'update'])->name('expenses.update');
 
     // balance routes
-    Route::post('/add-balance', [BalanceController::class, 'store'])->name('transactions.store');
     Route::get('/add-balance', [BalanceController::class, 'index'])->name('add-balance');
+    Route::post('/add-balance', [BalanceController::class, 'store'])->name('balances.store');
+    Route::get('/add-balance/{id}/edit', [BalanceController::class, 'editBalance'])->name('balances.edit');
+    Route::put('/add-balance/{id}', [BalanceController::class, 'updateBalance'])->name('balances.update');
+
+    // deletion
+    Route::delete('/add-balance/{id}', [BalanceController::class, 'destroyBalance'])->name('balances.destroy');
 
     // dashboard route
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
