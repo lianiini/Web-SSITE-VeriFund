@@ -4,17 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AdminController extends Controller
 {
     // Show all pending officers
     public function index()
     {
+        $user = Auth::user();
+        $other = User::where('status','approved')->where('id', '!=', $user->id)->get();
         $pendingOfficers = User::where('role', 'officer')
                             ->where('status', 'pending')
                             ->get();
 
-        return view('admin.pending', compact('pendingOfficers'));
+        return view('admin.pending', compact('pendingOfficers','other'));
     }
 
     // Approve an officer

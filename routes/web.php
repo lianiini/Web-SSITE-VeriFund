@@ -60,6 +60,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/add-expense', [ReceiptController::class, 'index'])->name('add-expense');
     Route::post('/add-expense/parse', [ReceiptController::class, 'parse'])->name('receipt.parse');
     Route::post('/add-expense/upload', [ReceiptController::class, 'upload'])->name('receipt.upload');
+    Route::post('/add-balance/delete', [ReceiptController::class, 'delete'])->name('receipt.delete');
     Route::post('/add-expense/store', [ExpenseController::class, 'store'])->name('expenses.store');
     Route::get('/add-expense/{id}/edit', [ExpenseController::class, 'edit'])->name('expenses.edit');
     Route::put('/add-expense/{id}', [ExpenseController::class, 'update'])->name('expenses.update');

@@ -5,6 +5,7 @@
 <div class="circle" style="width: 120px; background: var(--mediumblue); bottom: 50px; left: 390px;"></div>
 <div class="circle" style="width: 130px; background: var(--mediumblue); top: 60px; right: 550px;"></div>
 <div class="circle" style="width: 70px; background: var(--paleblue); top: 180px; right: 630px;"></div>
+
 <div class="split-container1">
     <div class="split-pane right-pane1">
         <div class="printer-container">
@@ -73,8 +74,9 @@
                     <div class="last-div">
                         <span>Transaction Date:</span>
                         <strong>{{ $item->transaction_date }}</strong>
-                        <span>Creation Date:</span>
-                        <strong>{{ $item->created_at }}</strong>
+                        <br>
+                        <span>Notes:</span>
+                        <strong>{{ $item->notes }}</strong>
                     </div>
                 </div>
                 <div class="receipt-bottom"></div>
@@ -118,9 +120,11 @@
                     <button type="button" id="zoomIn">+</button>
                     <button type="button" id="resetZoom">↻</button>
                 </div>
-                
             </div>
         </div>
+    </div>
+    <div class="heading-actions">
+        <a href="{{ route('records.index') }}" class="btn btn-light" style="height: 30px">Back</a>
     </div>
 </div>
 

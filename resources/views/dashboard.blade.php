@@ -66,9 +66,15 @@
                     <div class="latest-item1">
                         <strong>{{ $tx->title }}</strong>
                         <p style="color: var(--gray);font-size:10px;">{{ $tx->category }}</p>
-                        <div class="{{ strtolower($tx->type) === 'balance' ? 'balance' : 'expense' }}">
-                            {{ strtolower($tx->type) === 'balance' ? '+ ₱' : '- ₱' }}{{ number_format($tx->amount, 2) }}
-                        </div>
+                        @if(strtolower($tx->type) === 'expense')
+                            <div class="expense" style="color: var(--red); font-weight: 700;">
+                                - ₱{{ number_format($tx->amount, 2) }}
+                            </div>
+                        @else
+                            <div class="balance" style="font-weight: 700;">
+                                + ₱{{ number_format($tx->amount, 2) }}
+                            </div>
+                        @endif
                     </div>
                     <div class="latest-itembox">
                         @switch($tx->category)
@@ -118,15 +124,23 @@
                     </thead>
                     <tbody>
                         @foreach($logs ?? [] as $log)
+                            @php
+                                $badgeStyle = match(strtolower($log->action)) {
+                                    'update' => 'background-color: var(--mediumblue); color: #fff;',
+                                    'delete' => 'background-color: var(--red); color: #fff;',
+                                    default  => '',
+                                };
+                            @endphp
                             <tr>
                                 <td><strong>{{ $log->user->position }}: {{ str($log->user->name)->before(' ') }}</strong></td>
-                                <td><span class="neo-badge">{{ $log->action }}</span></td>
+                                <td><span class="neo-badge" style="{{ $badgeStyle }}">{{ $log->action }}</span></td>
                                 <td><strong>{{ $log->updated_at }}</strong></td>
                                 <td><span>{{ $log->details }}</span></td>
-                                @if($log->transaction_id)
+                                
+                                @if($log->transaction)
                                     <td><a href="{{ route('records.show', $log->transaction_id) }}" class="neo-btn">View</a></td>
                                 @else
-                                    <td><span class="neo-badge">{{ $log->action }}d</span></td>
+                                    <td><span class="neo-badge" style="background-color: var(--red); color: #fff;">deleted</span></td>
                                 @endif
                             </tr>
                         @endforeach

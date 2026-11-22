@@ -8,8 +8,8 @@ use App\Models\Transaction;
 class BalanceController extends Controller
 {
     public function index() {
-        $balance = Transaction::where('user_id', auth()->id())->where('type', 'balance')->sum('amount');
-        $expense = Transaction::where('user_id', auth()->id())->where('type', 'expense')->sum('amount');
+        $balance = Transaction::where('type', 'balance')->sum('amount');
+        $expense = Transaction::where('type', 'expense')->sum('amount');
 
         $remaining = $balance - $expense;
 
@@ -45,13 +45,12 @@ class BalanceController extends Controller
     }
     public function editBalance($id)
     {
-        $transaction = Transaction::where('user_id', auth()->id())
-            ->where('type', 'balance')
+        $transaction = Transaction::where('type', 'balance')
             ->findOrFail($id);
 
         // Calculate current remaining budget
-        $totalBalance = Transaction::where('user_id', auth()->id())->where('type', 'balance')->sum('amount');
-        $totalExpense = Transaction::where('user_id', auth()->id())->where('type', 'expense')->sum('amount');
+        $totalBalance = Transaction::where('type', 'balance')->sum('amount');
+        $totalExpense = Transaction::where('type', 'expense')->sum('amount');
         $remaining = $totalBalance - $totalExpense;
 
         return view('add-balance', compact('transaction', 'remaining'));
@@ -59,9 +58,7 @@ class BalanceController extends Controller
 
     public function updateBalance(Request $request, $id)
     {
-        $transaction = Transaction::where('user_id', auth()->id())
-            ->where('type', 'balance')
-            ->findOrFail($id);
+        $transaction = Transaction::where('type', 'balance')->findOrFail($id);
 
         $validated = $request->validate([
             'title'            => 'required|string|max:255',
@@ -85,8 +82,7 @@ class BalanceController extends Controller
     }
     public function destroyBalance($id)
     {
-        $balances = Transaction::where('user_id', auth()->id())
-            ->findOrFail($id);
+        $balances = Transaction::findOrFail($id);
 
         $balances->delete();
 

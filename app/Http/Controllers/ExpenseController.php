@@ -57,11 +57,11 @@ class ExpenseController extends Controller
 
     public function edit($id)
     {
-        $transaction = Transaction::where('user_id', auth()->id())->findOrFail($id);
+        $transaction = Transaction::findOrFail($id);
 
         // Calculate remaining budget on the fly
-        $totalBalance = Transaction::where('user_id', auth()->id())->where('type', 'balance')->sum('amount');
-        $totalExpense = Transaction::where('user_id', auth()->id())->where('type', 'expense')->sum('amount');
+        $totalBalance = Transaction::where('type', 'balance')->sum('amount');
+        $totalExpense = Transaction::where('type', 'expense')->sum('amount');
         $remaining = $totalBalance - $totalExpense;
 
         return view('add-expense', compact('transaction', 'remaining'));
@@ -69,7 +69,7 @@ class ExpenseController extends Controller
 
     public function update(Request $request, $id)
     {
-        $transaction = Transaction::where('user_id', auth()->id())->findOrFail($id);
+        $transaction = Transaction::findOrFail($id);
 
         $validated = $request->validate([
             'title'            => 'required|string|max:255',

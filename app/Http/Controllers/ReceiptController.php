@@ -208,10 +208,6 @@ class ReceiptController extends Controller
 
         $amount = str_replace(',', '', $amount);
 
-        if (preg_match('/^(\d+)\.(\d{2})\d*$/', $amount, $match)) {
-            $amount = $match[1] . '.' . $match[2];
-        }
-
         if (!is_numeric($amount)) {
             return null;
         }

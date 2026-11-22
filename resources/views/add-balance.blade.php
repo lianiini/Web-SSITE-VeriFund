@@ -29,7 +29,7 @@
                     <div class="form-grid">
                         <div class="form-group full">
                             <label class="form-label">Balance Title</label>
-                            <input type="text" value="{{ old('title', $transaction->title ?? '') }}" class="form-control" name="title" placeholder="What was this expense for?" required>
+                            <input type="text" value="{{ old('title', $transaction->title ?? '') }}" class="form-control" name="title" placeholder="Enter balance title" required>
                             @error('title')
                                 <span class="text-red-500 text-xs">{{ $message }}</span>
                             @enderror
@@ -83,7 +83,7 @@
         <div class="card form-card">
                 <div class="form-section">
                     <div class="form-group">
-                        <label class="form-label">Notes</label>
+                        <label class="form-label">Notes <i style="font-weight:400; color: var(--dimblue)">*Optional*</i></label>
                         <textarea name="notes" class="form-control" placeholder="Add any additional information about this payment...">{{ old('notes', $transaction->notes ?? '') }}</textarea>
                         @error('notes')
                             <span class="text-red-500 text-xs">{{ $message }}</span>
@@ -103,6 +103,7 @@
             </form>
     </div>
     <div style="display: flex; flex-direction:column; gap: 20px">
+        @if (request()->routeIs('add-balance'))
         <div class="form-section-title">
             Balance Preview
         </div>
@@ -122,6 +123,7 @@
                 </div>
             </div>
         </div>
+        @endif
     </div>
 </div>
 

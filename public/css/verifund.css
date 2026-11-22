@@ -47,11 +47,15 @@ body {
     font-family: 'Space Mono', sans-serif;
     font-size: 14px;
 }
-.error-text { color: #ef4444; font-size: 12px; margin-top: 4px; display: block; }
+.error-text { color: var(--red); font-size: 12px; margin-top: 4px; display: block; }
+
 /* icons */
 .fi {
-    font-size: 28px;   /* Changes the size of the icon */
-    color: var(--paleblue);    /* Changes the color of the icon */
+    font-size: 28px;
+    color: var(--paleblue);
+}
+.fi:hover {
+    color: var(--mediumblue);
 }
 button, input, select, textarea {
     font-family: inherit;
@@ -108,11 +112,11 @@ a {
     transition: 0.2s ease;
 }
 .sidebar-icon:hover {
-    color: var(--mediumblue);
+    color: var(--dimblue);
     transform: scale(1.08);
 }
 .sidebar-icon.active {
-    color: var(--mediumblue);
+    color: var(--dimblue);
 }
 .sidebar-symbol {
     font-size: 11px;
@@ -734,7 +738,7 @@ textarea.form-control {
     color: var(--darkblue);
 }
 .tx-amount.expense {
-    color: #C72C3B; 
+    color: var(--red); 
 }
 .hidden {
     display: none !important;
@@ -775,6 +779,7 @@ textarea.form-control {
     display: flex;
     flex-direction: column;
     gap: 15px;
+    padding-right: 10px;
 }
 .right-pane {
     flex: 1; 

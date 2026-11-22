@@ -9,8 +9,7 @@ use App\Models\ActivityLog;
 class DashboardController extends Controller
 {
     public function index() {
-        $logs = ActivityLog::where('user_id', auth()->id())
-                ->latest()
+        $logs = ActivityLog::latest()
                 ->paginate(10);
 
         $transactions = Transaction::orderBy('created_at', 'desc')->take(5)->get();
