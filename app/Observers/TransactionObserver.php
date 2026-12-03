@@ -17,7 +17,6 @@ class TransactionObserver
             'details'        => 'Added ' . $transaction->type . ' record for ID #' . $transaction->id . ' amounting to ₱' . number_format($transaction->amount, 2),
         ]);
     }
-
     public function updated(Transaction $transaction): void
     {
         ActivityLog::create([
@@ -27,7 +26,6 @@ class TransactionObserver
             'details'        => 'Modified ' . $transaction->type . ' details for ID #' . $transaction->id,
         ]);
     }
-
     public function deleted(Transaction $transaction): void
     {
         ActivityLog::create([

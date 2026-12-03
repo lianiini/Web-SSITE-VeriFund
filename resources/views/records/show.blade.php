@@ -123,13 +123,22 @@
             </div>
         </div>
     </div>
-    <div class="heading-actions">
+    <div class="heading-actions" style="display:flex; flex-direction:column">
+        <button type="button" id="printReceiptBtn" class="btn btn-primary" style="height: 30px">
+            Print Receipt
+        </button>
         <a href="{{ route('records.index') }}" class="btn btn-light" style="height: 30px">Back</a>
     </div>
 </div>
 
 <script>
 
+    const printReceiptBtn = document.getElementById('printReceiptBtn');
+    if (printReceiptBtn) {
+        printReceiptBtn.addEventListener('click', () => {
+            window.print();
+        });
+    }
     const image = document.getElementById('receiptImage');
     const frame = document.querySelector('.pr-frame');
 

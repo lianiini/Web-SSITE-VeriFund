@@ -29,7 +29,7 @@
                     <div class="form-grid">
                         <div class="form-group full">
                             <label class="form-label">Balance Title</label>
-                            <input type="text" value="{{ old('title', $transaction->title ?? '') }}" class="form-control" name="title" placeholder="Enter balance title" required>
+                            <input type="text" value="{{ old('title', $transaction->title ?? '') }}" class="form-control" name="title" placeholder="Enter Title" required>
                             @error('title')
                                 <span class="text-red-500 text-xs">{{ $message }}</span>
                             @enderror
@@ -49,7 +49,7 @@
                             @enderror
                         </div>
                         <div class="form-group">
-                            <label class="form-label">Payment Type</label>
+                            <label class="form-label">Balance Category</label>
                             <select class="form-control" name="category" required>
                                 <option value="">Select payment type</option>
                                 <option value="Membership Fee" @selected(old('category', $transaction->category ?? '') === 'Membership Fee')>Membership Fee</option>

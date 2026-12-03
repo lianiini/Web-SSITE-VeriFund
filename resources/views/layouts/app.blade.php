@@ -19,6 +19,7 @@
     {{-- Main CSS --}}
     <link rel="stylesheet" href="{{ asset('css/verifund.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="icon" type="image/png" href="{{ asset('images/bill.png') }}">
 </head>
 
 <body class="{{ request()->routeIs('dashboard*') ? 'lock-screen-overflow' : '' }}">

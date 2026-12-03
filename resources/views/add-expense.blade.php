@@ -21,14 +21,8 @@
         </div>
 
         <div class="card form-card">
-            <form id="expenseForm"
-                action="{{ isset($transaction) ? route('expenses.update', $transaction->id) : route('expenses.store') }}"
-                method="POST"
-                enctype="multipart/form-data"
-                novalidate>
-
+            <form id="expenseForm" action="{{ isset($transaction) ? route('expenses.update', $transaction->id) : route('expenses.store') }}" method="POST" enctype="multipart/form-data" novalidate>
                 @csrf
-
                 @if(isset($transaction))
                     @method('PUT')
                 @endif
@@ -41,15 +35,7 @@
 
                         <div class="form-group full">
                             <label class="form-label">Expense Title</label>
-
-                            <input type="text"
-                                value="{{ old('title', $transaction->title ?? '') }}"
-                                name="title"
-                                id="expenseTitle"
-                                class="form-control"
-                                placeholder="What was this expense for?"
-                                required>
-
+                            <input type="text" value="{{ old('title', $transaction->title ?? '') }}" name="title" id="expenseTitle" class="form-control" placeholder="What was this expense for?" required>
                             @error('title')
                                 <span class="error-text">{{ $message }}</span>
                             @enderror
@@ -57,44 +43,24 @@
 
                         <div class="form-group">
                             <label class="form-label">Amount</label>
-
-                            <input type="number"
-                                value="{{ old('amount', $transaction->amount ?? '') }}"
-                                name="amount"
-                                step="0.01"
-                                class="form-control"
-                                placeholder="0.00"
-                                id="expenseAmount"
-                                required>
-
+                            <input type="number"value="{{ old('amount', $transaction->amount ?? '') }}" name="amount" step="0.01" class="form-control" placeholder="0.00" id="expenseAmount" required>
                             @error('amount')
                                 <span class="text-red-500 text-xs">{{ $message }}</span>
                             @enderror
                         </div>
-
                         <div class="form-group">
                             <label class="form-label">Date</label>
-
-                            <input type="date"
-                                value="{{ old('transaction_date', isset($transaction) ? \Carbon\Carbon::parse($transaction->transaction_date)->format('Y-m-d') : date('Y-m-d')) }}"
-                                name="date"
-                                id="expenseDate"
-                                class="form-control"
-                                required>
+                            <input type="date" value="{{ old('transaction_date', isset($transaction) ? \Carbon\Carbon::parse($transaction->transaction_date)->format('Y-m-d') : date('Y-m-d')) }}" name="date" id="expenseDate" class="form-control" required>
 
                             @error('date')
                                 <span class="text-red-500 text-xs">{{ $message }}</span>
                             @enderror
                         </div>
-
                         <div class="form-group">
                             <label class="form-label">Expense Category</label>
-
                             <select name="category" id="expenseCategory"
                                 class="form-control" required>
-
                                 <option value="">Select category</option>
-
                                 <option value="Events"
                                     @selected(old('category', $transaction->category ?? '') === 'Events')>
                                     Events
@@ -135,16 +101,13 @@
         <div class="form-section-title">
             Receipt Information
         </div>
-
         <div class="card form-card">
             <div class="form-section">
-
                 <div class="form-group">
                     <label class="form-label">
                         Receipt / Transaction Number
                         <i style="font-weight:400; color: var(--dimblue)">*Optional*</i>
                     </label>
-
                     <input type="text"
                         value="{{ old('reference_number', $transaction->receipt_number ?? '') }}"
                         id="reference"

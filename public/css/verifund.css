@@ -1433,3 +1433,29 @@ verifund-design{
     top: 27vh;
     z-index: 1;
 }
+@media print {
+    .circle,
+    .left-pane1,
+    .heading-actions,
+    .receipt-photo-controls,
+    .printer {
+        display: none !important;
+    }
+
+    .split-container1,
+    .split-pane,
+    .right-pane1,
+    .printer-container,
+    .show-container {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        position: static !important;
+    }
+
+    .show-paper {
+        box-shadow: none !important;
+        margin: 0 auto !important;
+    }
+}
