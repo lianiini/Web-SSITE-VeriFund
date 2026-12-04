@@ -1,66 +1,315 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# VeriFund (Web-SSITE-VeriFund)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+VeriFund is a Laravel 12 web application for tracking an organization's funds. Officers record incoming balances and expenses, attach and scan receipts with OCR, and review everything on a dashboard with a category chart and an activity log. An administrator approves or rejects new officers.
 
-## About Laravel
+---
+## Application / Project Name
+- **SSITE VeriFund**
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## System or Environment Requirements
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Layer | Technology |
+|---|---|
+| Backend | PHP 8.2+, Laravel 12.x |
+| Auth | Laravel Socialite, `socialiteproviders/microsoft-azure` |
+| Database | Supabase |
+| OCR | Tesseract OCR, run through `symfony/process` |
+| Frontend | Blade templates, custom CSS (`public/css/verifund.css`), Tailwind CSS (CDN), Chart.js (CDN), Google Fonts, Flaticon icons |
+| Testing | PHPUnit 11 |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Requirements
 
-## Learning Laravel
+| Software | Version | Required? |
+|---|---|---|
+| PHP | 8.2 or newer | Yes |
+| Composer | 2.x | Yes |
+| Database | Supabase | Yes |
+| Tesseract OCR | 4.x or 5.x with the `eng` language data | Only for receipt scanning |
+| Microsoft Entra ID (Azure) app registration | n/a | Only for Microsoft login |
+| Node.js / npm | Not needed to run the app | No |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**PHP extensions:** `ctype`, `curl`, `dom`, `fileinfo`, `filter`, `hash`, `mbstring`, `openssl`, `pcre`, `pdo`, `session`, `tokenizer`, `xml`, and either `pdo_sqlite` or `pdo_mysql`.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+**Internet access** is required while using the app, because the pages load Tailwind CSS, Chart.js, Google Fonts and Flaticon icons from CDNs.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Node.js note:** the Blade views do not use Vite. Styles come from `public/css/verifund.css` and the CDN links above, so `npm install` is not needed.
 
-## Laravel Sponsors
+## Installation
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+```bash
+# 1. Go to the directory
+cd Web-SSITE-VeriFund
 
-### Premium Partners
+# 2. Install PHP dependencies
+composer install
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+# 3. Create your environment file
+cp .env.example .env
 
-## Contributing
+# 4. Generate the application key
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Then continue with Environment Configuration and Database Setup.
 
-## Code of Conduct
+## Environment Configuration
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Open `.env` and set the values below. Everything else in `.env.example` can stay at its default (the mail, Redis and AWS settings are not used by the current code).
 
-## Security Vulnerabilities
+```env
+APP_NAME=VeriFund
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost:8000
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# --- Database: Supabase (PostgreSQL) ---
+# Retrieve these from your Supabase Dashboard -> Project Settings -> Database -> Connection Info (Session Pooler / Direct)
+DB_CONNECTION=pgsql
+DB_HOST=aws-0-<region>.pooler.supabase.com
+DB_PORT=5432
+DB_DATABASE=postgres
+DB_USERNAME=postgres.<your-project-ref>
+DB_PASSWORD=<your-supabase-db-password>
+DB_SSLMODE=require
 
-## License
+SESSION_DRIVER=database
+CACHE_STORE=database
+QUEUE_CONNECTION=sync
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# --- Microsoft (Azure / Entra ID) login ---
+# These are NOT in .env.example. Add them yourself.
+AZURE_CLIENT_ID=
+AZURE_CLIENT_SECRET=
+AZURE_REDIRECT_URI=http://localhost:8000/auth/microsoft/callback
+AZURE_TENANT_ID=
+```
+
+### Variable reference
+
+| Variable | Needed for | Notes |
+|---|---|---|
+| `APP_KEY` | Always | Generated by `php artisan key:generate` |
+| `APP_URL` | Always | Must match the URL you open in the browser |
+| `APP_NAME` | Optional | Defaults to "Laravel" |
+| `DB_CONNECTION` | Always | Set to `pgsql` for Supabase |
+| `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` | Supabase | Found in Supabase under Project Settings > Database |
+| `DB_SSLMODE` | Supabase | Set to `require` for encrypted connections to Supabase |
+| `SESSION_DRIVER` | Always | `database`; requires the `sessions` table |
+| `CACHE_STORE` | Always | `database`; requires the `cache` table |
+| `QUEUE_CONNECTION` | Recommended | Use `sync`. The project has no `jobs` table migration, so the `database` queue would fail |
+| `AZURE_CLIENT_ID` | Microsoft login | Application (client) ID |
+| `AZURE_CLIENT_SECRET` | Microsoft login | Client secret **value** |
+| `AZURE_REDIRECT_URI` | Microsoft login | `<APP_URL>/auth/microsoft/callback` |
+| `AZURE_TENANT_ID` | Microsoft login | Directory (tenant) ID |
+
+After changing `.env`, clear the config cache:
+
+```bash
+php artisan config:clear
+```
+
+## Database Setup, Migrations and Seeding
+
+Sessions and cache are stored in the database, so you **must** run the migrations before the site will load.
+
+### Prepare Supabase
+
+1. Create project in Supabase
+2. Go to **Project Settings** -> **Database** and copy your PostgreSQL connection credentials into .env
+3. Ensure `pdo_pgsql` and `pgsql` are enabled in your php.ini file.
+
+```bash
+php artisan migrate          # runs all 10 migrations in Supabase
+php artisan db:seed          # creates the test user (run once)
+```
+
+Other useful commands:
+
+```bash
+php artisan migrate:status          # see which migrations have run
+php artisan migrate:fresh --seed    # WIPES all data, rebuilds the schema, re-seeds
+```
+
+**Tables created:** `users`, `password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `transactions` (with soft deletes) and `activity_logs`.
+
+The seeder creates only one test user. Running `db:seed` a second time fails with a duplicate-email error. Use `migrate:fresh --seed` to start over. The seeder does **not** create an admin account.
+
+### Link public storage
+
+Receipt photos and Microsoft profile pictures are stored on the `public` disk. Create the symlink once:
+
+```bash
+php artisan storage:link
+```
+
+On Windows, run the terminal as Administrator or enable Developer Mode if the symlink cannot be created.
+
+## Running the Application
+
+```bash
+php artisan serve
+```
+
+Open **http://localhost:8000**.
+
+To use another port, update `APP_URL` and `AZURE_REDIRECT_URI` to match:
+
+```bash
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+### Quick start (all commands)
+
+```bash
+# 1. Extract Web-SSITE-VeriFund.zip and enter the project directory
+cd Web-SSITE-VeriFund
+
+# 2. Install dependencies & configure environment
+composer install
+cp .env.example .env            # Windows: copy .env.example .env
+php artisan key:generate
+# edit .env now with your Supabase credentials (see Environment Configuration)
+
+# 3. Migrate, seed, link storage, and start server
+php artisan migrate
+php artisan db:seed
+php artisan storage:link
+php artisan serve
+```
+
+## Default and Test Accounts
+
+### Test account (created by the seeder)
+
+| Field | Value |
+|---|---|
+| Email | `<any valid MCC email>` |
+| Password | `<any valid MCC email>` |
+| Role | `officer` |
+| Status | `pending` (database default) |
+
+### Admin account (you must create it)
+
+The login route sends the exact email `admin@ssite.edu.ph` to the admin approval page (`/admin/pending-officers`). This account is **not** seeded. Create it with Tinker:
+
+```bash
+php artisan tinker
+```
+
+```php
+\App\Models\User::create([
+    'name'     => 'Admin',
+    'email'    => 'admin@ssite.edu.ph',
+    'password' => 'ChangeMe123!',   // example only, choose your own
+    'role'     => 'admin',
+    'status'   => 'approved',
+    'position' => 'Administrator',
+]);
+```
+
+The password is hashed automatically by the `User` model.
+
+Optionally, mark the test user as approved so it appears in the approved-officers lists:
+
+```php
+\App\Models\User::where('email', 'test@example.com')->update(['status' => 'approved']);
+```
+
+### Account approval flow
+
+1. A new user signs in with Microsoft and an `officer` account is created with status `pending`.
+2. The user sees "Your account is currently awaiting admin approval."
+3. The admin approves or rejects the account at `/admin/pending-officers`.
+4. Approved users can sign in. Rejected users are blocked.
+
+## Microsoft Login Setup
+
+1. In the Azure Portal, go to **Microsoft Entra ID → App registrations → New registration**.
+2. Add a **Web** redirect URI: `http://localhost:8000/auth/microsoft/callback`
+3. Copy the **Application (client) ID** into `AZURE_CLIENT_ID`.
+4. Copy the **Directory (tenant) ID** into `AZURE_TENANT_ID`.
+5. Go to **Certificates & secrets → New client secret** and copy the **Value** into `AZURE_CLIENT_SECRET`.
+6. Under **API permissions**, confirm Microsoft Graph `User.Read` is present. The app uses it to download the user's profile photo.
+7. Set `AZURE_REDIRECT_URI` in `.env` to exactly the same URI you registered, then run `php artisan config:clear`.
+
+The redirect URI, the value in `.env` and the host you browse with (`localhost` vs `127.0.0.1`) must all match exactly. Without these settings the Microsoft button shows an error, but email and password login still works.
+
+## Receipt OCR Setup (Tesseract)
+
+The "scan receipt" feature runs Tesseract from `app/Http/Controllers/ReceiptController.php`. The path is hardcoded for Windows (around line 75):
+
+```php
+$tesseract = 'C:\\Program Files\\Tesseract-OCR\\tesseract.exe';
+```
+
+- **Windows:** install Tesseract to the default folder and it works as is.
+
+Only receipt scanning depends on Tesseract. Without it the scan fails with "OCR processing failed" and the rest of the app is unaffected.
+
+**What the scanner extracts:**
+
+| Field | Pattern |
+|---|---|
+| Total amount | A `TOTAL` or `TOTAL DUE` line, e.g. `TOTAL 1,250.00` |
+| Date | `mm/dd/yyyy` or `mm-dd-yyyy` |
+| Invoice number | `Sales Invoice` or `SI`, followed by the number |
+
+Accepted uploads: JPG, JPEG or PNG, up to 5 MB.
+
+## Routes Overview
+
+| Method | URI | Purpose | Auth |
+|---|---|---|---|
+| GET | `/` | Login page | No |
+| POST | `/login` | Email and password login | No |
+| GET | `/auth/microsoft` | Start Microsoft login | No |
+| GET | `/auth/microsoft/callback` | Microsoft login callback | No |
+| GET | `/dashboard` | Dashboard | Yes |
+| GET | `/add-balance` | Add balance form | Yes |
+| POST | `/add-balance` | Store a balance record | Yes |
+| GET / PUT | `/add-balance/{id}/edit`, `/add-balance/{id}` | Edit or update a balance record | Yes |
+| DELETE | `/add-balance/{id}` | Delete a balance record | Yes |
+| GET | `/add-expense` | Add expense form | Yes |
+| POST | `/add-expense/upload` | Upload a receipt image | Yes |
+| POST | `/add-expense/parse` | OCR-scan an uploaded receipt | Yes |
+| POST | `/add-expense/store` | Store an expense | Yes |
+| GET / PUT | `/add-expense/{id}/edit`, `/add-expense/{id}` | Edit or update an expense | Yes |
+| GET | `/records`, `/records/{id}` | List and view transactions | Yes |
+| GET | `/profile` | Profile page | Yes |
+| POST | `/profile` | Log out | Yes |
+| GET | `/admin/pending-officers` | Admin approval page | Yes |
+| PATCH | `/admin/officers/{id}/approve` | Approve an officer | Yes |
+| PATCH | `/admin/officers/{id}/reject` | Reject an officer | Yes |
+| PATCH | `/admin/officers/{id}/position` | Update an officer's position | Yes |
+| GET | `/up` | Laravel health check | No |
+
+## Project Structure
+
+```
+app/
+  Http/Controllers/
+    AdminController.php          # officer approval and positions
+    BalanceController.php        # balance records
+    ExpenseController.php        # expense records
+    ReceiptController.php        # receipt upload and Tesseract OCR
+    DashboardController.php      # totals, chart data, activity log
+    TransactionController.php    # records list and detail
+    ProfileController.php        # profile page
+    Auth/MicrosoftAuthController.php
+  Models/                        # User, Transaction, ActivityLog
+  Observers/TransactionObserver.php   # writes the activity log
+  Providers/AppServiceProvider.php    # registers Azure provider and observer
+database/
+  migrations/                    # 10 migrations
+  seeders/DatabaseSeeder.php     # creates the test user
+public/
+  css/verifund.css               # main stylesheet
+  images/                        # logos and icons
+resources/views/
+  layouts/                       # app and login layouts
+  auth/login.blade.php
+  admin/pending.blade.php
+  records/                       # index and show
+  dashboard, add-balance, add-expense, profile
+routes/web.php
+```
