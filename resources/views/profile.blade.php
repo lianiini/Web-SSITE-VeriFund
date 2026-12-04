@@ -10,7 +10,7 @@
     <div class="split-pane left-pane">
         <div class="blue-area">
             <div class="image-container">
-                <img src="{{ asset('storage/' . $user->avatar) }}" alt="Profile picture of Lili San Diego" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Lili+San+Diego&background=6C5CE7&color=fff';">
+                <img src="{{ asset('storage/' . $user->avatar) }}" alt="Profile picture" onerror="this.onerror=null; this.src='https://ui-avatars.com/api/?name=Lili+San+Diego&background=6C5CE7&color=fff';">
             </div>
             <div class="profile-details">
                 <span>Name:</span>
